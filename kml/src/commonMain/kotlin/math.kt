@@ -234,6 +234,8 @@ interface Vec2ic : Iterable<Int> {
     val x: Int
     val y: Int
 
+    operator fun unaryMinus() = Vec2(-x, -y)
+
     fun toFloat() = Vec2(x, y)
 
     fun toMutable() = Vec2i(x, y)

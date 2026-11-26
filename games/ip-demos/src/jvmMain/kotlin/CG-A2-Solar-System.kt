@@ -4,6 +4,10 @@ import io.github.etieskrill.injection.extension.shader.dsl.ShaderVertexData
 import io.github.etieskrill.injection.extension.shader.mat4
 import io.github.etieskrill.injection.extension.shader.vec3
 import io.github.etieskrill.injection.extension.shader.vec4
+import net.bifreus.kml.Vec2ic
+import net.bifreus.kml.Vec3
+import net.bifreus.kml.Vec3c
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.entity.Entity
 import org.etieskrill.engine.entity.component.Drawable
@@ -16,6 +20,7 @@ import org.etieskrill.engine.graphics.camera.Camera
 import org.etieskrill.engine.graphics.camera.PerspectiveCamera
 import org.etieskrill.engine.graphics.framebuffer.FrameBuffer
 import org.etieskrill.engine.graphics.model.Skybox
+import org.etieskrill.engine.graphics.model.SkyboxMaterial
 import org.etieskrill.engine.graphics.model.model
 import org.etieskrill.engine.graphics.model.sphere
 import org.etieskrill.engine.graphics.pipeline.Pipeline
@@ -24,14 +29,12 @@ import org.etieskrill.engine.graphics.pipeline.PrimitiveType
 import org.etieskrill.engine.graphics.renderer.Renderer
 import org.etieskrill.engine.graphics.shader.Shader
 import org.etieskrill.engine.graphics.shader.impl.SingleColourShader
+import org.etieskrill.engine.graphics.texture.TextureCubeMap
+import org.etieskrill.engine.graphics.texture.TextureType
 import org.etieskrill.engine.input.controller.CursorCameraController
 import org.etieskrill.engine.util.FixedArrayDeque
 import org.etieskrill.engine.window.Window
 import org.etieskrill.engine.window.WindowSize
-import org.joml.Vector2ic
-import org.joml.Vector3f
-import org.joml.Vector3fc
-import org.joml.Vector4f
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -46,20 +49,20 @@ class `CG-A2-Solar-System` : App(
 ) {
     init {
         val shader = SingleColourShader()
-        shader.setUniform("colour", Vector4f(1f, 1f, 0f, 1f))
+        shader.setUniform("colour", Vec4(1f, 1f, 0f, 1f))
 
         val sphereModel = model("sphere") { sphere(0.1f, 400) }
 
         val sun = Planet(
             size = 15f,
-            colour = Vector4f(1f, 1f, 0f, 1f),
+            colour = Vec4(1f, 1f, 0f, 1f),
             rotationSpeed = 10f,
             orbitDistance = 0f,
             orbitSpeed = 0f
         )
         val vole = Planet(
             size = 4f,
-            colour = Vector4f(1f, 0.318f, 0f, 1f),
+            colour = Vec4(1f, 0.318f, 0f, 1f),
             rotationSpeed = 50f,
             orbitDistance = 3f,
             orbitSpeed = 0.5f,
@@ -67,7 +70,7 @@ class `CG-A2-Solar-System` : App(
         )
         val io = Planet(
             size = 1f,
-            colour = Vector4f(0.2f, 0f, 1f, 1f),
+            colour = Vec4(0.2f, 0f, 1f, 1f),
             rotationSpeed = 100f,
             orbitDistance = 1f,
             orbitSpeed = 2f,
@@ -75,7 +78,7 @@ class `CG-A2-Solar-System` : App(
         )
         val callisto = Planet(
             size = 2f,
-            colour = Vector4f(0f, 0.5f, 1f, 1f),
+            colour = Vec4(0f, 0.5f, 1f, 1f),
             rotationSpeed = 25f,
             orbitDistance = 6f,
             orbitSpeed = 0.2f,
@@ -98,7 +101,10 @@ class `CG-A2-Solar-System` : App(
         }
 
         entitySystem.addService(PlanetService(window.screenBuffer, renderer, camera, window.size).apply {
-            skybox = Skybox("textures/cubemaps/space")
+            skybox = SkyboxMaterial(
+                "cubemap_space",
+                TextureCubeMap.createFromFile("textures/cubemaps/space", TextureType.DIFFUSE)
+            )
             blur = false
         })
 
@@ -112,7 +118,7 @@ class `CG-A2-Solar-System` : App(
 
 data class Planet(
     val size: Float,
-    val colour: Vector4f,
+    val colour: Vec4,
     val rotationSpeed: Float,
     val orbitDistance: Float,
     val orbitSpeed: Float,
@@ -123,22 +129,22 @@ data class Planet(
     var rotation: Float = 0f,
     var orbitAngle: Float = 0f,
 
-    internal val previousPositions: FixedArrayDeque<Vector3fc> = FixedArrayDeque(1000),
-    internal val trailVAO: VertexArrayObject<Vector3fc> = VertexArrayObject(
-        Vector3fcAccessor,
-        BufferObject(Vector3fcAccessor, 1000),
+    internal val previousPositions: FixedArrayDeque<Vec3c> = FixedArrayDeque(1000),
+    internal val trailVAO: VertexArrayObject<Vec3c> = VertexArrayObject(
+        Vec3cAccessor,
+        BufferObject(Vec3cAccessor, 1000),
         null
     ),
     internal var trailPipeline: Pipeline<TrailShader>? = null
 )
 
-private object Vector3fcAccessor : VertexArrayAccessor<Vector3fc>() {
+private object Vec3cAccessor : VertexArrayAccessor<Vec3c>() {
     override fun registerFields() {
-        addField<Vector3fc> { vec3, buffer -> buffer += vec3 }
+        addField<Vec3c> { vec3, buffer -> buffer += vec3 }
     }
 }
 
-open class PlanetService(screenBuffer: FrameBuffer, renderer: Renderer, camera: Camera, windowSize: Vector2ic) :
+open class PlanetService(screenBuffer: FrameBuffer, renderer: Renderer, camera: Camera, windowSize: Vec2ic) :
     RenderService(screenBuffer, renderer, camera, windowSize) {
 
     private val trailShader = TrailShader()
@@ -158,15 +164,15 @@ open class PlanetService(screenBuffer: FrameBuffer, renderer: Renderer, camera: 
         val planet = targetEntity.getComponent<Planet>()!!
         planet.rotation += planet.rotationSpeed * delta.toFloat()
 
-        transform.scale.set(planet.size)
-        transform.rotation.fromAxisAngleDeg(Vector3f(0f, 1f, 0f), planet.rotation)
+        transform.scale(planet.size)
+        transform.rotation.apply { eulerAnglesYXZ = Vec3(0f, planet.rotation, 0f) }
 
         planet.orbitAngle += planet.orbitSpeed * delta.toFloat()
-        val orbitPosition = Vector3f(cos(planet.orbitAngle), 0f, sin(planet.orbitAngle)).mul(planet.orbitDistance)
+        var orbitPosition = Vec3(cos(planet.orbitAngle), 0f, sin(planet.orbitAngle)) * planet.orbitDistance
 
         var parent = planet.parent
         while (parent != null) {
-            orbitPosition.add(
+            orbitPosition += Vec3(
                 cos(parent.orbitAngle) * parent.orbitDistance,
                 0f,
                 sin(parent.orbitAngle) * parent.orbitDistance

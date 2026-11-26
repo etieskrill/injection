@@ -4,6 +4,8 @@ import io.github.etieskrill.injection.extension.shader.dsl.ShaderVertexData
 import io.github.etieskrill.injection.extension.shader.mat4
 import io.github.etieskrill.injection.extension.shader.vec3
 import io.github.etieskrill.injection.extension.shader.vec4
+import net.bifreus.kml.Mat4
+import net.bifreus.kml.Vec3
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.buffer.ByteBuffer
 import org.etieskrill.engine.graphics.camera.OrthographicCamera
@@ -15,9 +17,6 @@ import org.etieskrill.engine.graphics.pipeline.Pipeline
 import org.etieskrill.engine.graphics.pipeline.PipelineConfig
 import org.etieskrill.engine.graphics.shader.Shader
 import org.etieskrill.engine.input.controller.CursorCameraController
-import org.joml.Matrix4f
-import org.joml.Vector3f
-import org.joml.times
 
 val houseVertices = floatArrayOf(
     -1f, -1f, 1f, 1f, 1f, 0f, //0
@@ -59,11 +58,11 @@ val houseIndices = intArrayOf(
     8, 6, 2,
 )
 
-data class Vertex(val position: Vector3f, val colour: Vector3f)
+data class Vertex(val position: Vec3, val colour: Vec3)
 object VertexAccessor : VertexArrayAccessor<Vertex>() {
     override fun registerFields() {
-        addField<Vector3f> { vertex, buffer -> buffer += vertex.position }
-        addField<Vector3f> { vertex, buffer -> buffer += vertex.colour }
+        addField<Vec3> { vertex, buffer -> buffer += vertex.position }
+        addField<Vec3> { vertex, buffer -> buffer += vertex.colour }
     }
 }
 
@@ -103,7 +102,7 @@ class `CG-03-A` : App() {
     }
 
     override fun loop(delta: Double) {
-        shader.transform = Matrix4f(camera.combined) * Matrix4f().scale(100f, -100f, 100f)
+        shader.transform = camera.combined * Mat4().scale(Vec3(100f, -100f, 100f))
 //        shader.transform = Matrix4f()
 //            .lookAt(Vector3f(1f), Vector3f(0f), Vector3f(0f, 1f, 0f))
 //            .ortho(

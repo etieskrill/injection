@@ -984,7 +984,7 @@ private class GlslTemporaryVariableTranspiler(
             .removePrefix("<set-").removeSuffix(">")
 
         val rightSide = (expression.statements.single { it != temporaryVariable }
-            .findElement<IrCall>(atDepth = 2) { it.glslOperator?.assignmentOperator == operator }
+            .findElement<IrCall>(atDepth = 1) { it.glslOperator?.assignmentOperator == operator }
             ?: error(expression.dump()))
             .getValueArgument(0)!!
             .accept(generalTranspiler, data)

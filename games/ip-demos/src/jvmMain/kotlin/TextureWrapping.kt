@@ -5,6 +5,7 @@ import io.github.etieskrill.injection.extension.shader.ivec2
 import io.github.etieskrill.injection.extension.shader.sampler2D
 import io.github.etieskrill.injection.extension.shader.vec2
 import io.github.etieskrill.injection.extension.shader.vec4
+import net.bifreus.kml.Vec2
 import org.etieskrill.engine.scene.Batch
 import org.etieskrill.engine.graphics.camera.OrthographicCamera
 import org.etieskrill.engine.graphics.pipeline.PostPassPipeline
@@ -24,11 +25,6 @@ import org.etieskrill.engine.scene.element.Label
 import org.etieskrill.engine.window.Cursor
 import org.etieskrill.engine.window.CursorShape
 import org.etieskrill.engine.window.Window
-import org.joml.Vector2d
-import org.joml.Vector2f
-import org.joml.Vector2i
-import org.joml.plus
-import org.joml.unaryMinus
 import org.lwjgl.opengl.GL30C.glGenVertexArrays
 
 fun main() {
@@ -56,10 +52,9 @@ class App : org.etieskrill.engine.application.App(
 
     val texture: Texture2D = Texture2D.createFromFile("textures/lena_rgb.png", TextureType.DIFFUSE)
     val shader: TextureWrappingShader = TextureWrappingShader()
-    val dummyVAO: Int = glGenVertexArrays()
 
-    val textureOffset: Vector2d = Vector2d(-Vector2i(window.size) / 2 + Vector2i(100))
-    val textureSize = Vector2f(200f)
+    val textureOffset: Vec2 = (-window.size / 2f) + 100f
+    val textureSize = Vec2(200f)
 
     val fpsLabel = Label()
     val modeLabel = Label()
@@ -81,13 +76,13 @@ class App : org.etieskrill.engine.application.App(
 
         window.cursorInputs += object : MouseGestureHandler() {
             override fun invokeDrag(deltaX: Double, deltaY: Double, posX: Double, posY: Double): Boolean {
-                textureOffset.x += deltaX
-                textureOffset.y += deltaY
+                textureOffset.x += deltaX.toFloat()
+                textureOffset.y += deltaY.toFloat()
                 return true
             }
 
             override fun invokeScroll(deltaX: Double, deltaY: Double): Boolean {
-                textureSize.add((deltaY.toFloat() / 20) * textureSize.x, (deltaY.toFloat() / 20) * textureSize.y)
+                textureSize(textureSize * (1f + (deltaY.toFloat() / 20f)))
                 return true
             }
         }
@@ -101,12 +96,12 @@ class App : org.etieskrill.engine.application.App(
                 Button(Label("Previous mode").apply { alignment = Alignment.CENTER }
                 ) { previousMode() }.apply {
                     alignment = Alignment.BOTTOM_LEFT
-                    size = Vector2f(150f, 50f)
+                    size = Vec2(150f, 50f)
                 },
                 Button(Label("Next mode").apply { alignment = Alignment.CENTER }
                 ) { nextMode() }.apply {
                     alignment = Alignment.BOTTOM_RIGHT
-                    size = Vector2f(150f, 50f)
+                    size = Vec2(150f, 50f)
                 },
 //                HBox( //FIXME conclusively, the HBox is fucked
 //                    Button(Label("Previous mode")).apply {
@@ -137,7 +132,7 @@ class App : org.etieskrill.engine.application.App(
     override fun loop(delta: Double) {
         shader.targetTexture = texture
         shader.windowSize = window.size
-        shader.offset = Vector2f(textureOffset)
+        shader.offset = Vec2(textureOffset)
         shader.targetTextureSize = textureSize
 
         val pipeline = PostPassPipeline(shader, window.screenBuffer)
@@ -165,8 +160,8 @@ class TextureWrappingShader : PureShaderBuilder<TextureWrappingShader.Vertex, Co
 
     override fun program() {
         vertex {
-            val texCoords = max(vertices[vertexID], 0)
-            texCoords.y = 1 - texCoords.y
+            var texCoords = max(vertices[vertexID], 0)
+            texCoords = vec2(texCoords.x, 1 - texCoords.y) //TODO yuck. just make math primitives observable for this case
 
             Vertex(
                 position = vec4(vertices[vertexID], 0, 1),

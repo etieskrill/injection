@@ -18,6 +18,11 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.withContext
+import net.bifreus.kml.Mat4
+import net.bifreus.kml.PI_OVER_2_f
+import net.bifreus.kml.Vec2
+import net.bifreus.kml.Vec3
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.audio.Audio
 import org.etieskrill.engine.audio.AudioListener
@@ -61,11 +66,6 @@ import org.etieskrill.engine.window.CursorMode
 import org.etieskrill.engine.window.Window
 import org.etieskrill.engine.window.WindowMode
 import org.etieskrill.engine.window.WindowSize
-import org.joml.Matrix4f
-import org.joml.Vector2f
-import org.joml.Vector3f
-import org.joml.Vector4f
-import org.joml.times
 import org.jtransforms.fft.FloatFFT_1D
 import org.lwjgl.BufferUtils
 import kotlin.math.abs
@@ -91,10 +91,10 @@ class SynthwavePlane : App(
 ) {
 
     val transform = Transform()
-    val plane = model("plane") { plane(Vector2f(-100f, -100f), Vector2f(100f, 100f)) }
+    val plane = model("plane") { plane(Vec2(-100f, -100f), Vec2(100f, 100f)) }
     val shader = GridShader()
     val camera = PerspectiveCamera(window.size)
-    val offset = Vector2f()
+    val offset = Vec2()
 
     val frameBuffer: FrameBuffer
     val frameTexture: Texture2D
@@ -114,8 +114,8 @@ class SynthwavePlane : App(
 
     var playbackBar: PlaybackBar = PlaybackBar(0.seconds).apply {
         alignment = Node.Alignment.BOTTOM
-        size = Vector2f(700f, 40f)
-        margin = Vector4f(10f)
+        size = Vec2(700f, 40f)
+        margin = Vec4(10f)
 
         playAction = { audioSource?.play() }
         pauseAction = { audioSource?.pause() }
@@ -165,13 +165,13 @@ class SynthwavePlane : App(
             }
         )
 
-        camera.position = Vector3f(0f, 1f, 0f)
+        camera.position = Vec3(0f, 1f, 0f)
 
         val renderService = RenderService(window.screenBuffer, renderer, camera, window.size)
         entitySystem.addService(renderService)
         frameBuffer = renderService.postEffectsFrameBuffer
         frameTexture = renderService.postEffectsFrameBuffer.attachments[FrameBufferAttachmentType.COLOUR0] as Texture2D
-        frameBuffer.clearColour = Vector4f(0.01f, 0f, 0.02f, 1f)
+        frameBuffer.clearColour = Vec4(0.01f, 0f, 0.02f, 1f)
 
         entitySystem.createEntity {
             +transform
@@ -182,7 +182,7 @@ class SynthwavePlane : App(
         while (buf.position() < buf.limit()) {
             val index = buf.position()
 //            var value = (
-//                        sin((240.0 * index.toDouble()) / (org.joml.Math.PI_OVER_2 * 1.0/10.0 * 44100.0))
+//                        sin((240.0 * index.toDouble()) / (PI_OVER_2_f * 1.0/10.0 * 44100.0))
 //                                * Short.MAX_VALUE / 10.0
 //                        ).toInt().toShort()
             val wavelength = 1.0 / (250.0 / 8)
@@ -190,20 +190,20 @@ class SynthwavePlane : App(
             value += abs((index.toDouble() / wavelength * 2) % 44100.0 - 44100.0 / 2.0) / 44100.0
             value += abs((index.toDouble() / wavelength * 4) % 44100.0 - 44100.0 / 2.0) / 44100.0
 
-            value += sin((250.0 / 2.0 * index.toDouble()) / (org.joml.Math.PI_OVER_2 * 1.0 / 10.0 * 44100.0))
-            value += sin((250.0 / 4.0 * index.toDouble()) / (org.joml.Math.PI_OVER_2 * 1.0 / 10.0 * 44100.0))
+            value += sin((250.0 / 2.0 * index.toDouble()) / (PI_OVER_2_f * 1.0 / 10.0 * 44100.0))
+            value += sin((250.0 / 4.0 * index.toDouble()) / (PI_OVER_2_f * 1.0 / 10.0 * 44100.0))
 
             value *= Short.MAX_VALUE / 4.0
 
-            val slowTremolo = 0.5 * (sin((1 * index.toDouble()) / (org.joml.Math.PI_OVER_2 * 1.0 / 10.0 * 44100.0)) + 1)
+            val slowTremolo = 0.5 * (sin((1 * index.toDouble()) / (PI_OVER_2_f * 1.0 / 10.0 * 44100.0)) + 1)
             value *= slowTremolo
 
             val fastTremolo =
-                0.2 * sin((25 * index.toDouble()) / (org.joml.Math.PI_OVER_2 * 1.0 / 10.0 * 44100.0)) + 0.8
+                0.2 * sin((25 * index.toDouble()) / (PI_OVER_2_f * 1.0 / 10.0 * 44100.0)) + 0.8
             value *= fastTremolo
 
 //            value = (value + (
-//                    sin((245.0 * index.toDouble()) / (org.joml.Math.PI_OVER_2 * 1.0/10.0 * 44100.0))
+//                    sin((245.0 * index.toDouble()) / (PI_OVER_2_f * 1.0/10.0 * 44100.0))
 //                            * Short.MAX_VALUE / 10.0
 //                    ).toInt().toShort()).toShort()
             buf.put(value.toInt().toShort())
@@ -223,14 +223,14 @@ class SynthwavePlane : App(
                 histogramScaleMode = HistogramScaleMode.FIXED,
                 maxValue = 1.1f * window.refreshRate.toInt()
             ).apply {
-                size = Vector2f(400f, 150f)
+                size = Vec2(400f, 150f)
             }
         fftGraph = Histogram(
             FFT_BINS.toInt(),
             histogramScaleMode = HistogramScaleMode.FIXED,
             maxValue = 0.5f,
             drawSeparators = false
-        ).apply { size = Vector2f(600f, 200f) }
+        ).apply { size = Vec2(600f, 200f) }
         window.scene = Scene(
             Batch(window.screenBuffer, renderer, textRenderer),
             Stack(
@@ -243,15 +243,15 @@ class SynthwavePlane : App(
                     HBox(
                         Checkbox(ticked = screenShake) {
                             screenShake = it
-                        }.apply { size = Vector2f(30f) },
+                        }.apply { size = Vec2(30f) },
                         Label("Screen shake")
                     )
-                ).apply { size = Vector2f(600f, 700f); margin = Vector4f(10f) },
+                ).apply { size = Vec2(600f, 700f); margin = Vec4(10f) },
                 playbackBar,
                 WidgetContainer(fpsGraph).apply {
                     text = "GPU"
                     alignment = Node.Alignment.FIXED_POSITION
-                    position = Vector2f(window.size.x() - fpsGraph.size.x, 0f)
+                    position = Vec2(window.size.x - fpsGraph.size.x, 0f)
                     collapsed = true
                 }
             ),
@@ -340,7 +340,7 @@ class SynthwavePlane : App(
         if (pacer.totalFramesElapsed % 5L == 0L) fpsGraph.values.add(1f / pacer.deltaTimeSeconds.toFloat())
 
         if (screenShake) {
-            val cameraShake = Vector2f(
+            val cameraShake = Vec2(
                 sin(100 * pacer.timerTimeSeconds).toFloat(),
                 sin(150 * pacer.timerTimeSeconds).toFloat()
             ) * (0.2f * max(0f, (averageSample / 1000000f) - 0.1f) * if (playbackBar.state == PLAYING) 1 else 0)
@@ -351,7 +351,7 @@ class SynthwavePlane : App(
 
     override fun render() {
         sunPipeline.shader.apply {
-            invCombined = camera.combined.invert(Matrix4f())
+            invCombined = camera.combined.inverted
             time = pacer.timerTimeSeconds.toFloat()
             intensity = averageSample / 1000000f + 0.5f
         }
@@ -404,8 +404,8 @@ class GridShader : ShaderBuilder<GridShader.InputVertex, GridShader.Vertex, Colo
     var combined by uniform<mat4>()
 
     init {
-        model = Matrix4f()
-        combined = Matrix4f()
+        model = Mat4()
+        combined = Mat4()
     }
 
     override fun program() {

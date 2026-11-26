@@ -669,6 +669,8 @@ internal class RecursiveFinderVisitor<T : IrElement>(
 
                     else -> element.acceptChildren(this, data)
                 }
+
+                --data.depth
             }
         }, data)
 

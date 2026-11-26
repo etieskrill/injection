@@ -1,7 +1,5 @@
-import org.etieskrill.engine.audio.Audio
-import org.joml.Math
+import net.bifreus.kml.PI_OVER_2_f
 import org.jtransforms.fft.FloatFFT_1D
-import java.nio.ByteBuffer
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -30,7 +28,7 @@ fun main() {
     transform(FloatArray(16) { if (it % 2 == 0) 4f else -6f })
     println()
     val freq: Double = 1.0 / 8
-    transform(FloatArray(16) { sin(freq * (it.toDouble() * Math.PI_OVER_2)).toFloat() })
+    transform(FloatArray(16) { sin(freq * (it.toDouble() * PI_OVER_2_f)).toFloat() })
 
 //    val sineSample = Audio.read("audio/1khz-sine.ogg", retainBuffer = true)
 //    val buffer = ShortArray(1024)
