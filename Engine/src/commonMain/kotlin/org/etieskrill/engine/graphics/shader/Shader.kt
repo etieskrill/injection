@@ -29,6 +29,7 @@ import net.bifreus.kml.Vec4
 import net.bifreus.kml.Vec4c
 import org.etieskrill.engine.common.Disposable
 import org.etieskrill.engine.graphics.GraphicsContext
+import org.etieskrill.engine.graphics.buffer.StorageBufferObject
 import org.etieskrill.engine.graphics.framebuffer.DirectionalShadowMap
 import org.etieskrill.engine.graphics.framebuffer.PointShadowMap
 import org.etieskrill.engine.graphics.framebuffer.PointShadowMapArray
@@ -45,6 +46,7 @@ abstract class Shader protected constructor(
 
     internal val uniforms = mutableMapOf<String, Uniform>()
     internal val uniformArrays = mutableMapOf<String, ArrayUniform>()
+    internal val storageBuffers = mutableMapOf<String, StorageBufferBinding>()
     internal var version: Long = 0L
 
     init {
@@ -142,22 +144,18 @@ abstract class Shader protected constructor(
     }
 
     override fun setStorageBuffer(blockName: String, buffer: StorageBuffer<*>) {
-        val uniform = uniforms[blockName]
+        val storageBuffer = storageBuffers[blockName]
             ?: if (!strictUniformDetection) return
             else error("Failed to find storage buffer by name: $blockName in shader ${this::class.simpleName ?: this::class}")
-        if (uniform.type != UniformType.STORAGE_BUFFER) {
-            logger.warn { "Tried setting storage buffer $blockName when uniform type is ${uniform.type}" }
-            return
-        }
 
-        if (uniform.value == buffer) return
+        if (storageBuffer.value == buffer) return
 
-        uniform.value = buffer
-        uniform.version++
+        storageBuffer.value = buffer
+        storageBuffer.version++
     }
 
     override fun addStorageBuffer(blockName: String, layout: BufferAccessor<*>) {
-        uniforms[blockName] = Uniform(blockName, UniformType.STORAGE_BUFFER)
+        storageBuffers[blockName] = StorageBufferBinding(blockName)
         version++
     }
 
@@ -199,7 +197,6 @@ enum class UniformType(val glslName: String?, val clazz: KClass<*>, val constCla
     TEXTURE_CUBE_MAP_ARRAY("samplerCubeArray", TextureCubeMapArray::class, org.etieskrill.engine.graphics.texture.TextureCubeMapArray::class),
     TEXTURE_CUBE_MAP_SHADOW("samplerCubeShadow", TextureCubeMapShadow::class, PointShadowMap::class),
     TEXTURE_CUBE_MAP_ARRAY_SHADOW("samplerCubeArrayShadow", TextureCubeMapArrayShadow::class, PointShadowMapArray::class),
-    STORAGE_BUFFER(null, StorageBuffer::class),
     STRUCT(null, UniformMappable::class);
     // @formatter:on
 
@@ -235,5 +232,12 @@ internal data class ArrayUniform(
     val size: Int
 ) {
     var value: Array<Any>? = null
+    var version: Long = 0L
+}
+
+internal data class StorageBufferBinding(
+    val blockName: String
+) {
+    var value: StorageBuffer<*>? = null
     var version: Long = 0L
 }

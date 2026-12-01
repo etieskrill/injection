@@ -36,6 +36,8 @@ val Rotation.tr get() = turn
 
 val Rotation.tau get() = 2f * toFloat()
 
+fun Float.clamp(min: Float, max: Float) = coerceIn(min, max)
+
 fun lerp(a: Float, b: Float, t: Float) = a + t * (b - a)
 fun ClosedRange<Float>.lerp(t: Float) = start + t * (endInclusive - start)
 
@@ -541,6 +543,11 @@ data class Vec4(override var x: Float, override var y: Float, override var z: Fl
     override val normal get() = length.let { if (it > 0) this / it else Vec4(0) }
     override val normalUnsafe get() = this / length
 
+    companion object {
+        val ZERO = Vec4(0).toConst()
+        val ONE = Vec4(1).toConst()
+    }
+
     constructor() : this(0)
     constructor(s: Number) : this(s, s, s, s)
     constructor(x: Number, y: Number, z: Number, w: Number) : this(x.toFloat(), y.toFloat(), z.toFloat(), w.toFloat())
@@ -598,6 +605,8 @@ data class Vec4(override var x: Float, override var y: Float, override var z: Fl
     }
 
     override fun toInt() = Vec4i(x.toInt(), y.toInt(), z.toInt(), w.toInt())
+
+    fun toConst() = Vec4(this) as Vec4c
 }
 // @formatter:on
 

@@ -33,7 +33,7 @@ expect class ByteBuffer : DslByteBuffer {
     /**
      * The number of bytes left for reading in the buffer. Equal to [writeHead] - [readHead].
      */
-    var remaining: Long
+    val remaining: Long
 
     /**
      * Sets both head positions to zero. Do this before writing new data to the buffer.

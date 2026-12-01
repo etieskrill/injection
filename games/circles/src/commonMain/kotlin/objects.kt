@@ -1,9 +1,9 @@
 package io.github.etieskrill.games.circles
 
+import net.bifreus.kml.clamp
 import org.etieskrill.engine.entity.Entity
 import org.etieskrill.engine.entity.component.Transform
 import org.etieskrill.engine.entity.service.Service
-import org.joml.Math.clamp
 
 data class Heatable(
     val mass: Float,
@@ -20,7 +20,7 @@ data class Heatable(
 )
 
 class HeatService(val environment: Environment) : Service {
-    override fun canProcess(entity: Entity) = entity.hasComponents(Heatable::class.java)
+    override fun canProcess(entity: Entity) = entity.hasComponents<Heatable>()
 
     override fun process(targetEntity: Entity, entities: List<Entity>, delta: Double) {
         val heatable = targetEntity.getComponent<Heatable>()!!
@@ -38,9 +38,9 @@ class HeatService(val environment: Environment) : Service {
         val envTemperature = environment.getTemperature(transform.position)
 
         val heatTransferCoefficient = 1f //could include object geometry (so trial and error), water contact, wind...
-        val coolingConstant = clamp(
-            0f, 1f, heatTransferCoefficient / (heatTransferCoefficient + (heatable.mass * heatable.specificHeat))
-        )
+        val coolingConstant = (
+                heatTransferCoefficient / (heatTransferCoefficient + (heatable.mass * heatable.specificHeat))
+        ).clamp(0f, 1f)
         val convectionTransfer = -coolingConstant * (heatable.temperature - envTemperature) * delta.toFloat()
 
         heatable.temperature += convectionTransfer

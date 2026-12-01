@@ -24,7 +24,7 @@ actual class ByteBuffer actual constructor(val size: Long) : DslByteBuffer {
             field = value
         }
 
-    actual var remaining: Long = writeHead - readHead
+    actual val remaining: Long get() = writeHead - readHead
 
     actual fun clear() {
         writeHead = 0L

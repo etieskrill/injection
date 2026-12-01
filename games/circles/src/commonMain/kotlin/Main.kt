@@ -1,5 +1,10 @@
 package io.github.etieskrill.games.circles
 
+import net.bifreus.kml.Vec2
+import net.bifreus.kml.Vec2i
+import net.bifreus.kml.Vec3
+import net.bifreus.kml.Vec3c
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.entity.component.Drawable
 import org.etieskrill.engine.entity.component.Transform
@@ -24,12 +29,6 @@ import org.etieskrill.engine.input.controller.CursorCameraController
 import org.etieskrill.engine.window.Window
 import org.etieskrill.engine.window.WindowMode
 import org.etieskrill.engine.window.WindowSize
-import org.joml.Vector2f
-import org.joml.Vector2i
-import org.joml.Vector3f
-import org.joml.Vector3fc
-import org.joml.Vector4f
-import org.joml.minus
 import kotlin.math.sqrt
 
 fun main() {
@@ -46,18 +45,18 @@ class Main : App(
 
     val sdfBuffer = StorageBufferObject(100, SDFShader.SDFVertexAccessor)
     val sdfColourBuffer = Texture2D(
-        Vector2i(800),
+        Vec2i(800),
         type = TextureType.DIFFUSE,
         format = TextureFormat.RGBA,
         minFilter = TextureMinFilter.LINEAR //FIXME should mipmaps be rebuilt for every frame if enabled on a render target / any texture that changes dynamically?
     )
-    val sdfFrameBuffer = FrameBuffer(Vector2i(800), mapOf(COLOUR0 to sdfColourBuffer))
+    val sdfFrameBuffer = FrameBuffer(Vec2i(800), mapOf(COLOUR0 to sdfColourBuffer))
     val pipeline = PostPassPipeline(SDFShader(), sdfFrameBuffer)
 
     val screenPipeline = PostPassPipeline(BlitShader(), window.screenBuffer, opaque = false)
 
     val primRuneFire = EmitterRune(
-        "fire", 10f, mapOf(VisType("fire", Vector4f(1f, 0.5f, 0f, 1f)) to 1f)
+        "fire", 10f, mapOf(VisType("fire", Vec4(1f, 0.5f, 0f, 1f)) to 1f)
     ) { pos, dir, placedOn ->
         placedOn.getComponent<Heatable>()?.apply {
             energy += 100
@@ -95,13 +94,13 @@ class Main : App(
 
         entitySystem.addServices(
             CircleService(object : VisEnvironment {
-                override fun requestVis(id: Int, type: VisType, position: Vector3fc, strength: Float, max: Float) = Unit
+                override fun requestVis(id: Int, type: VisType, position: Vec3c, strength: Float, max: Float) = Unit
                 override fun getVis(id: Int, type: VisType) = 5f
                 override fun update(delta: Float) = Unit
             }),
             HeatService(object : Environment {
-                override fun getTemperature(position: Vector3fc) = 10f
-                override fun addHeatEnergy(position: Vector3fc, energy: Float) = Unit
+                override fun getTemperature(position: Vec3c) = 10f
+                override fun addHeatEnergy(position: Vec3c, energy: Float) = Unit
                 override fun update(delta: Float) = Unit
             }),
             DeferredRenderService(renderer, window.screenBuffer, camera)
@@ -111,9 +110,9 @@ class Main : App(
             +Transform()
             +Drawable(model("environment") {
                 val d = sqrt(2f) / 2f
-                sphere(radius = 1f, numPoints = 100, transform = Transform(position = Vector3f(d, 0f, d)))
-                box(Vector3f(0f), Vector3f(1f), Transform(position = Vector3f(-1f, 0f, -1f)))
-                plane(a = Vector2f(-3f), b = Vector2f(3f))
+                sphere(radius = 1f, numPoints = 100, transform = Transform(position = Vec3(d, 0f, d)))
+                box(Vec3(0f), Vec3(1f), Transform(position = Vec3(-1f, 0f, -1f)))
+                plane(a = Vec2(-3f), b = Vec2(3f))
             }, shader.shader as Shader)
         }
 
@@ -127,14 +126,14 @@ class Main : App(
 
     override fun render() {
         sdfFrameBuffer.clear()
-        renderCircle(heatingCircle, Vector2f(0f), 0.5f, renderer)
+        renderCircle(heatingCircle, Vec2(0f), 0.5f, renderer)
 
         screenPipeline.shader.apply {
             sprite = sdfColourBuffer
             useSpriteColour = true
-            position = Vector2f(window.size) - Vector2f(200f)
-            size = Vector2f(200f)
-            windowSize = Vector2f(window.size)
+            position = window.size.toFloat() - Vec2(200f)
+            size = Vec2(200f)
+            windowSize = window.size.toFloat()
         }
         renderer.render(screenPipeline)
     }

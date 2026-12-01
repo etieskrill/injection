@@ -1,24 +1,22 @@
 package io.github.etieskrill.games.circles
 
+import net.bifreus.kml.Vec2
+import net.bifreus.kml.Vec2c
+import net.bifreus.kml.Vec4
+import net.bifreus.kml.Vec4c
+import net.bifreus.kml.deg
+import net.bifreus.kml.lerp
 import org.etieskrill.engine.graphics.renderer.Renderer
-import org.joml.Math.lerp
-import org.joml.Math.toRadians
-import org.joml.Vector2f
-import org.joml.Vector2fc
-import org.joml.Vector4f
-import org.joml.Vector4fc
-import org.joml.plus
-import org.joml.times
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
 fun Main.renderCircle(
     circle: Circle,
-    position: Vector2fc,
+    position: Vec2c,
     size: Float,
     renderer: Renderer,
-    colourOverride: Vector4fc? = null
+    colourOverride: Vec4c? = null
 ) {
     if (colourOverride != null) TODO()
 
@@ -38,13 +36,13 @@ fun Main.renderCircle(
 
 private fun renderCircleSlot(
     rune: CircleSlot,
-    position: Vector2fc,
+    position: Vec2c,
     size: Float,
     sdfs: MutableList<SDFShader.SDFVertex>
 ) {
     when (rune) {
         is PrimaryRune, is ReceptacleRune, is StreamRune -> {
-            val colour = rune.storedVis.maxByOrNull { it.value }?.key?.colour?.let { Vector4f(it) } ?: Vector4f(1f)
+            val colour = rune.storedVis.maxByOrNull { it.value }?.key?.colour?.let { Vec4(it) } ?: Vec4(1f)
             colour.w *= lerp(0.2f, 1f, (rune.storedVis.maxByOrNull { it.value }?.value ?: 0f) / rune.visCapacity)
 
             //TODO draw rune
@@ -53,7 +51,7 @@ private fun renderCircleSlot(
         }
 
         is Circle -> {
-            val colour = rune.storedVis.maxByOrNull { it.value }?.key?.colour?.let { Vector4f(it) } ?: Vector4f(1f)
+            val colour = rune.storedVis.maxByOrNull { it.value }?.key?.colour?.let { Vec4(it) } ?: Vec4(1f)
             colour.w *= lerp(0.2f, 1f, (rune.storedVis.maxByOrNull { it.value }?.value ?: 0f) / rune.visCapacity)
 
             for (i in rune.auxRunes.indices) {
@@ -69,17 +67,16 @@ private fun renderCircleSlot(
                     val auxRuneAngleStep = runeAngleStep / max(1, auxRunes.size)
 
                     for ((auxRuneIndex, auxRuneAngle) in (0..<360 step auxRuneAngleStep).withIndex()) {
-                        val angle = toRadians(runeAngle + auxRuneAngle.toFloat())
-                        val auxPos =
-                            Vector2f(cos(angle), sin(angle)) * (size - 0.075f) + position
+                        val angle = (runeAngle + auxRuneAngle).deg
+                        val auxPos = Vec2(cos(angle), sin(angle)) * (size - 0.075f) + position
 
                         //TODO draw rune with rotation
                         drawCircle(auxPos, 0.15f * size, 0.005f, colour, sdfs, true)
                     }
 
                     if (rune.runes.isNotEmpty()) {
-                        val angle = toRadians(runeAngle.toFloat())
-                        val primPos = Vector2f(cos(angle), sin(angle)) * size + position //TODO determine ring pos
+                        val angle = runeAngle.deg
+                        val primPos = Vec2(cos(angle), sin(angle)) * size + position //TODO determine ring pos
                         drawCircle(primPos, 0.175f * size, 0.005f, colour, sdfs, true)
                         rune.runes[runeIndex]?.let { renderCircleSlot(it, primPos, 0.175f * size, sdfs) }
                     }
@@ -92,17 +89,17 @@ private fun renderCircleSlot(
 }
 
 private fun drawCircle(
-    position: Vector2fc,
+    position: Vec2c,
     size: Float,
     thickness: Float,
-    colour: Vector4fc,
+    colour: Vec4c,
     sdfs: MutableList<SDFShader.SDFVertex>,
     opaque: Boolean = false
 ) {
     if (opaque) {
         sdfs += SDFShader.SDFVertex(
             position = position, rotation = 0f, size = size, thickness = thickness, glowStrength = 0f,
-            colour = Vector4f(1f),
+            colour = Vec4.ONE,
             shapeType = SDFShader.SHAPE_CIRCLE, styleType = SDFShader.STYLE_FILLED, layerType = SDFShader.LAYER_SUB,
             blendStrength = 0f,
         )

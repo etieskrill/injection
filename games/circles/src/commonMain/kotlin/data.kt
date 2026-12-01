@@ -2,14 +2,14 @@ package io.github.etieskrill.games.circles
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import net.bifreus.kml.Vec3c
+import net.bifreus.kml.Vec4c
 import org.etieskrill.engine.entity.Entity
-import org.joml.Vector3fc
-import org.joml.Vector4fc
 
 typealias GameObject = Entity
 
 @Serializable
-data class JsonVisType(val name: String, val colour: Vector4fc)
+data class JsonVisType(val name: String, val colour: Vec4c)
 
 @Serializable
 sealed interface JsonCircleSlot {
@@ -42,7 +42,7 @@ data class JsonCircle(
 // - focal rune definitions, id, name, vis type and amounts, conversions etc.
 // - aux rune definitions, id, name, stat, strength
 
-data class VisType(val name: String, val colour: Vector4fc)
+data class VisType(val name: String, val colour: Vec4c)
 
 sealed interface CircleSlot {
     val visCapacity: Float
@@ -71,9 +71,7 @@ open class PrimaryRune(
     override val visCapacity: Float,
     override val storedVis: MutableMap<VisType, Float> = mutableMapOf(),
 ) : CircleSlot {
-    override fun toString(): String {
-        return "PrimaryRune(id='$id', visCapacity=$visCapacity, storedVis=$storedVis)"
-    }
+    override fun toString() = "PrimaryRune(id='$id', visCapacity=$visCapacity, storedVis=$storedVis)"
 }
 
 data class ReceptacleRune(
@@ -93,7 +91,7 @@ data class EmitterRune(
     override val visCapacity: Float,
     val consumption: Map<VisType, Float>, // vis/s
     override val storedVis: MutableMap<VisType, Float> = mutableMapOf(),
-    val effect: (position: Vector3fc, direction: Vector3fc, placedOn: GameObject) -> Unit
+    val effect: (position: Vec3c, direction: Vec3c, placedOn: GameObject) -> Unit
 ) : PrimaryRune(id, visCapacity)
 
 data class AuxiliaryRune(val id: String)

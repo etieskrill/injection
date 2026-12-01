@@ -1,12 +1,12 @@
 package io.github.etieskrill.games.circles
 
+import net.bifreus.kml.Vec3
+import net.bifreus.kml.Vec3c
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.entity.Entity
 import org.etieskrill.engine.entity.component.Transform
 import org.etieskrill.engine.entity.service.Service
 import org.etieskrill.engine.entity.system.EntitySystem
-import org.joml.Vector3f
-import org.joml.Vector3fc
-import org.joml.Vector4f
 import kotlin.math.max
 import kotlin.math.min
 
@@ -14,7 +14,7 @@ class CircleService(private val environment: VisEnvironment) : Service {
 
     private val supplyChains = mutableMapOf<Circle, List<SupplyChainNode>>() //receptacle to emitter for node tree
 
-    override fun canProcess(entity: Entity) = entity.hasComponents(Transform::class.java, Circle::class.java)
+    override fun canProcess(entity: Entity) = entity.hasComponents<Transform, Circle>()
 
     override fun preProcess(delta: Double, entities: List<Entity>) {
         environment.update(delta.toFloat())
@@ -30,7 +30,7 @@ class CircleService(private val environment: VisEnvironment) : Service {
                     receptacleNode.types.forEach { type ->
                         val remainingCapacity =
                             receptacleNode.symbol.run { visCapacity - storedVis.getOrElse(type) { 0f } }
-                        environment.requestVis(index, type, Vector3f(0f), 1f, remainingCapacity)
+                        environment.requestVis(index, type, Vec3.ZERO, 1f, remainingCapacity)
                     }
                 }
             }
@@ -135,8 +135,8 @@ class CircleService(private val environment: VisEnvironment) : Service {
         return listOf(
             SupplyChainNode(
                 circle, listOf(
-                    SupplyChainNode(circle.focalRune!!, emptyList(), listOf(VisType("fire", Vector4f(1f, 0.5f, 0f, 1f))))
-                ), listOf(VisType("fire", Vector4f(1f, 0.5f, 0f, 1f)))
+                    SupplyChainNode(circle.focalRune!!, emptyList(), listOf(VisType("fire", Vec4(1f, 0.5f, 0f, 1f))))
+                ), listOf(VisType("fire", Vec4(1f, 0.5f, 0f, 1f)))
             )
         )
     }
@@ -154,13 +154,13 @@ fun main() {
     val entitySystem = EntitySystem()
 
     val environment = object : Environment {
-        override fun getTemperature(position: Vector3fc) = 10f
-        override fun addHeatEnergy(position: Vector3fc, energy: Float) = Unit
+        override fun getTemperature(position: Vec3c) = 10f
+        override fun addHeatEnergy(position: Vec3c, energy: Float) = Unit
         override fun update(delta: Float) = Unit
 
     }
     val visEnvironment = object : VisEnvironment {
-        override fun requestVis(id: Int, type: VisType, position: Vector3fc, strength: Float, max: Float) = Unit
+        override fun requestVis(id: Int, type: VisType, position: Vec3c, strength: Float, max: Float) = Unit
         override fun getVis(id: Int, type: VisType): Float = 5f
         override fun update(delta: Float) = Unit
     }
@@ -176,7 +176,7 @@ fun main() {
         +Circle(
             placedOn = cauldron, visCapacity = 100f, streamUpkeepAbsolute = 1f, streamUpkeepRelative = 0.2f,
             focalRune = EmitterRune(
-                "fire", 10f, mapOf(VisType("fire", Vector4f(1f, 0f, 0f, 1f)) to 1f)
+                "fire", 10f, mapOf(VisType("fire", Vec4(1f, 0f, 0f, 1f)) to 1f)
             ) { pos, dir, placedOn ->
                 placedOn.getComponent<Heatable>()?.apply {
                     energy += 100

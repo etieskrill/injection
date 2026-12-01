@@ -32,6 +32,10 @@ internal actual open class BufferObjectInstance<T>(
     //TODO add vao slot to ensure in-use (bound) buffers are not accidentally used elsewhere
 
     init {
+        init()
+    }
+
+    protected open fun init() {
         context.withContext {
             descriptor.apply {
                 bind(false)
@@ -48,9 +52,9 @@ internal actual open class BufferObjectInstance<T>(
         if (context.bufferBindings[descriptor.type] != this) {
             GL15C.glBindBuffer(descriptor.type.gl, id)
             context.bufferBindings[descriptor.type] = this
-
-            if (updateBuffer) syncBuffer()
         }
+
+        if (updateBuffer) syncBuffer()
     }
 
     fun unbind() = context.withContext {
@@ -68,12 +72,12 @@ internal actual open class BufferObjectInstance<T>(
     }
 
     actual open fun setData(buffer: ByteBuffer): Unit = context.withContext {
-        val numElements = buffer.size / descriptor.accessor.elementByteSize
+        val numElements = buffer.remaining / descriptor.accessor.elementByteSize
         //TODO move to non-instance
         check(numElements <= descriptor.numElements) {
             "Buffer overflow: tried to insert $numElements into buffer of size ${descriptor.numElements}"
         }
-        check(buffer.size.toInt() % descriptor.accessor.elementByteSize == 0) {
+        check(buffer.remaining % descriptor.accessor.elementByteSize == 0L) {
             "Buffer contents do not align with element byte boundaries"
         }
 
@@ -82,7 +86,7 @@ internal actual open class BufferObjectInstance<T>(
 //            type.gl, GL30C.GL_R8I, 0.toLong(), byteSize.toLong(),
 //            GL11C.GL_RED, GL11C.GL_BYTE, null as ByteBuffer?
 //        )
-        GL15C.glBufferSubData(descriptor.type.gl, 0, descriptor.buffer.buffer.flip())
+        GL15C.glBufferSubData(descriptor.type.gl, 0, buffer.buffer.flip())
     }
 
     internal fun syncBuffer() {

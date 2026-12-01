@@ -1,10 +1,10 @@
 package io.github.etieskrill.games.circles
 
-import org.joml.Vector3fc
+import net.bifreus.kml.Vec3c
 
 interface Environment {
-    fun getTemperature(position: Vector3fc): Float
-    fun addHeatEnergy(position: Vector3fc, energy: Float)
+    fun getTemperature(position: Vec3c): Float
+    fun addHeatEnergy(position: Vec3c, energy: Float)
     fun update(delta: Float)
 }
 
@@ -21,7 +21,7 @@ interface VisEnvironment {
      * @param strength how strongly the vis is pulled
      * @param max how much vis can be received at most
      */
-    fun requestVis(id: Int, type: VisType, position: Vector3fc, strength: Float, max: Float)
+    fun requestVis(id: Int, type: VisType, position: Vec3c, strength: Float, max: Float)
 
     /**
      * Get the allotted amount of vis of a certain [type] for a vis receiver [id]. Vis of a specific [type] and [id]

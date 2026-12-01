@@ -8,9 +8,9 @@ import io.github.etieskrill.injection.extension.shader.int
 import io.github.etieskrill.injection.extension.shader.mat4
 import io.github.etieskrill.injection.extension.shader.vec2
 import io.github.etieskrill.injection.extension.shader.vec4
+import net.bifreus.kml.Vec2
 import org.etieskrill.engine.graphics.buffer.VertexArrayAccessor
 import org.etieskrill.engine.graphics.shader.Shader
-import org.joml.Vector2f
 
 class SDFShader : PureShaderBuilder<VertexData, ColourRenderTarget>(
     object : Shader(listOf("shaders/SDF.glsl"), false) {}
@@ -21,7 +21,7 @@ class SDFShader : PureShaderBuilder<VertexData, ColourRenderTarget>(
         val size: float,
         val thickness: float, //only when shapeType == STYLE_LINE
         val glowStrength: float, //analytical (probably?) exponential glow
-        private val _padding: vec2 = Vector2f(0f),
+        private val _padding: vec2 = Vec2(0f),
         val colour: vec4,
         val shapeType: int,
         val styleType: int,
@@ -115,12 +115,18 @@ class SDFShader : PureShaderBuilder<VertexData, ColourRenderTarget>(
                         if (sdf.styleType == STYLE_FILLED) {
                             sdfShapeCircle(pos, sdf.size)
                         } else if (sdf.styleType == STYLE_LINE) {
-                            sdfOpSubtract(sdfShapeCircle(pos, sdf.size), sdfShapeCircle(pos, sdf.size * (1f - sdf.thickness))) //0.975f
+                            sdfOpSubtract(
+                                sdfShapeCircle(pos, sdf.size),
+                                sdfShapeCircle(pos, sdf.size * (1f - sdf.thickness))
+                            ) //0.975f
                         } else {
                             0f
                         } //TODO render error?
                     } else if (sdf.shapeType == SHAPE_TRIANGLE) {
-                        sdfOpSubtract(sdfShapeTriangle(pos, sdf.size), sdfShapeTriangle(pos, sdf.size * (1f - sdf.thickness))) //0.95f
+                        sdfOpSubtract(
+                            sdfShapeTriangle(pos, sdf.size),
+                            sdfShapeTriangle(pos, sdf.size * (1f - sdf.thickness))
+                        ) //0.95f
                     } else {
                         0.0f
                     }

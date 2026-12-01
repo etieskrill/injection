@@ -47,7 +47,7 @@ open class BufferObject<T>(
     override fun setData(data: DslByteBuffer) = setData(data as ByteBuffer, offset = 0)
 
     /**
-     * Sets the buffer's data at [offset] to the values provided in [data].
+     * Sets `this` buffer's data at [offset] to the values provided in [data].
      *
      * @param offset offset to the start of the buffer
      * @param data   the data to set in the buffer
@@ -55,7 +55,7 @@ open class BufferObject<T>(
     fun setData(data: ByteBuffer, offset: Int = 0) {
         check(data.remaining <= byteSize - offset) { "Data buffer size exceeds capacity of BufferObject" }
 
-        data.put(buffer, offset.toLong())
+        buffer.put(data, offset.toLong())
         version++
     }
 

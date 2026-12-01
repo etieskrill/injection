@@ -27,6 +27,7 @@ import org.lwjgl.opengl.GL32C.GL_GEOMETRY_SHADER
 import org.lwjgl.opengl.GL40C.glUniform1d
 import org.lwjgl.opengl.GL40C.glUniform1dv
 import org.lwjgl.opengl.GL43C.GL_PROGRAM
+import org.lwjgl.opengl.GL43C.GL_SHADER_STORAGE_BLOCK
 import org.lwjgl.opengl.GL43C.glGetProgramResourceIndex
 import org.lwjgl.opengl.GL43C.glObjectLabel
 import org.lwjgl.system.MemoryStack
@@ -51,6 +52,7 @@ internal actual class ShaderInstance internal constructor(
 
     private val uniforms = mutableMapOf<String, UniformInstance>()
     private val arrayUniforms = mutableMapOf<String, UniformArrayInstance>()
+    private val storageBuffers = mutableMapOf<String, StorageBufferBindingInstance>()
     private var version: Long = 0L
 
     private val boundTextures = mutableSetOf<TextureInstance<*>>()
@@ -58,6 +60,11 @@ internal actual class ShaderInstance internal constructor(
 
     private data class UniformInstance(val uniform: Uniform, val location: Int, var version: Long = 0L)
     private data class UniformArrayInstance(val uniform: ArrayUniform, val location: Int, var version: Long = 0L)
+    private data class StorageBufferBindingInstance(
+        val storageBufferBinding: StorageBufferBinding,
+        val bindingIndex: Int,
+        var version: Long = 0L
+    )
 
     init {
         val files = descriptor.shaderFiles.map { fileName ->
@@ -363,6 +370,18 @@ internal actual class ShaderInstance internal constructor(
                 arrayUniforms[name] = UniformArrayInstance(uniform, location)
             }
 
+            descriptor.storageBuffers.forEach { (name, storageBuffer) ->
+                if (name in storageBuffers) return@forEach
+
+                val bindingIndex = glGetProgramResourceIndex(programId, GL_SHADER_STORAGE_BLOCK, name)
+                if (bindingIndex == GL_INVALID_INDEX) {
+                    logger.error { "Failed to get binding index for storage buffer $name" }
+                    return@forEach
+                }
+
+                storageBuffers[name] = StorageBufferBindingInstance(storageBuffer, bindingIndex)
+            }
+
             version = descriptor.version
         }
 
@@ -391,23 +410,6 @@ internal actual class ShaderInstance internal constructor(
                             texture.bind(unit)
                         }
 
-                        STORAGE_BUFFER -> {
-                            val storageBuffer = context.getStorageBufferObject(value as StorageBufferObject<*>)
-
-                            val bindingIndex = cachedStorageBuffers.computeIfAbsent(descriptorUniform.name) {
-                                glGetProgramResourceIndex(
-                                    programId,
-                                    storageBuffer.descriptor.type.gl,
-                                    descriptorUniform.name
-                                )
-                            }
-                            if (bindingIndex == GL_INVALID_INDEX) {
-                                logger.error { "Failed to get binding index for storage buffer ${descriptorUniform.name}" }
-                            } else {
-                                storageBuffer.bind(bindingIndex)
-                            }
-                        }
-
                         STRUCT -> {}
                     }
                 }
@@ -427,6 +429,16 @@ internal actual class ShaderInstance internal constructor(
                     )
                 }
                 uniform.version = descriptorUniform.version
+            }
+        }
+
+        storageBuffers.values.forEach { binding ->
+            val descriptor = binding.storageBufferBinding
+            val instance = context.getStorageBufferObject((descriptor.value ?: return@forEach) as StorageBufferObject<*>)
+            if (binding.version < descriptor.version || instance.version < instance.descriptor.version) { //TODO just remove binding version for objects which have their own
+                instance.bind(binding.bindingIndex)
+                binding.version = descriptor.version
+                instance.version = instance.descriptor.version
             }
         }
     }
@@ -470,7 +482,6 @@ internal actual class ShaderInstance internal constructor(
                         .flip()
                 })
 
-                STORAGE_BUFFER -> {}
                 STRUCT -> error("Struct types should have been resolved by here already")
             }
         }
@@ -562,7 +573,6 @@ internal actual class ShaderInstance internal constructor(
                     glUniformMatrix4fv(location, false, mat4s.rewind())
                 }
 
-                STORAGE_BUFFER -> {}
                 STRUCT -> error("Struct types should have been resolved by here already")
             }
         }
