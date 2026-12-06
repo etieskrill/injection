@@ -1,4 +1,7 @@
-import injection.sandbox.math.rad
+import net.bifreus.kml.Quat
+import net.bifreus.kml.Vec3
+import net.bifreus.kml.Vec4
+import net.bifreus.kml.deg
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.graphics.camera.PerspectiveCamera
 import org.etieskrill.engine.graphics.model.box
@@ -6,10 +9,6 @@ import org.etieskrill.engine.graphics.model.model
 import org.etieskrill.engine.graphics.pipeline.Pipeline
 import org.etieskrill.engine.graphics.pipeline.PipelineConfig
 import org.etieskrill.engine.graphics.shader.impl.SingleColourShader
-import org.joml.Math.toRadians
-import org.joml.Quaternionf
-import org.joml.Vector3f
-import org.joml.Vector4f
 
 fun main() = DrawElementsBugReproducer.run()
 
@@ -20,7 +19,7 @@ object DrawElementsBugReproducer : App() {
     }
 
     val model = model("model") {
-        box(Vector3f(-1f), Vector3f(1f))
+        box(Vec3(-1f), Vec3(1f))
     }
 
     val pipeline = Pipeline(
@@ -31,13 +30,11 @@ object DrawElementsBugReproducer : App() {
     )
 
     override fun loop(delta: Double) {
-        camera.rotation = Quaternionf()
-            .rotateY(pacer.timeElapsedTotalSeconds.rad)
-            .rotateX(toRadians(30f))
+        camera.rotation = Quat().rotateAssign(x = 30f.deg, y = pacer.timeElapsedTotalSeconds.deg)
 
         pipeline.shader.setUniform("model", model.rootNode.children[0].getGlobalTransform().matrix)
         pipeline.shader.setUniform("combined", camera.combined)
-        pipeline.shader.setUniform("colour", Vector4f(1f, 0f, 0f, 1f))
+        pipeline.shader.setUniform("colour", Vec4(1f, 0f, 0f, 1f))
 
         renderer.render(pipeline)
     }

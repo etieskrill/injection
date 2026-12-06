@@ -41,11 +41,6 @@ open class Scene(
             field.position = Vec3(camera.viewportSize, 0f) / 2f
         }
 
-    init {
-        this.root = root
-        this.camera = camera
-    }
-
     var size: Vec2ic = Vec2i(0)
         set(value) {
             (field as Vec2i)(value)
@@ -58,6 +53,11 @@ open class Scene(
         focusedNode = node
         node.focused = true
         true
+    }
+
+    init {
+        this.root = root
+        this.camera = camera
     }
 
     open fun update(delta: Double) {

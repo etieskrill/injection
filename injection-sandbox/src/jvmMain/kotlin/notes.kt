@@ -1,4 +1,5 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.scene.Batch
 import org.etieskrill.engine.graphics.camera.OrthographicCamera
@@ -11,7 +12,6 @@ import org.etieskrill.engine.scene.element.Checkbox
 import org.etieskrill.engine.scene.element.Label
 import org.etieskrill.engine.scene.element.TextField
 import org.etieskrill.engine.util.ResourceReader
-import org.joml.Vector4f
 import org.lwjgl.BufferUtils
 import org.lwjgl.system.MemoryUtil.*
 import org.lwjgl.system.Platform
@@ -62,12 +62,12 @@ object Noteify : App() {
                     save(false, textField.textEditor.toString())
                     changed = false
                     logger.info { "Saved at" }
-                }.apply { margin = Vector4f(10f) },
+                }.apply { margin = Vec4(10f) },
                 Button(Label("Save as")) {
                     save(true, textField.textEditor.toString())
                     changed = false
                     logger.info { "Saved as $openFile" }
-                }.apply { margin = Vector4f(10f) },
+                }.apply { margin = Vec4(10f) },
                 Button(Label("Open")) {
                     openFile = tinyfd_openFileDialog(
                         "Select text file", openFile ?: userHome,
@@ -80,11 +80,11 @@ object Noteify : App() {
                     changed = false
 
                     logger.info { "Opened file: $openFile" }
-                }.apply { margin = Vector4f(10f) },
-                Label("Wrapping").apply { margin = Vector4f(10f) },
+                }.apply { margin = Vec4(10f) },
+                Label("Wrapping").apply { margin = Vec4(10f) },
                 Checkbox {
                     logger.info { "Switch wrapping" }
-                }.apply { margin = Vector4f(10f) }
+                }.apply { margin = Vec4(10f) }
             ),
             textField
         )

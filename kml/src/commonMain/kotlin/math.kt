@@ -8,6 +8,7 @@ import kotlin.math.absoluteValue
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -59,6 +60,8 @@ interface Vec2c : Iterable<Float> {
     val vv: Vec2
 
     val length: Float
+
+    val abs: Vec2
 
     /**
      * Returns a normalised copy of this vector. Returns the zero vector instead of `NaN` if this vector is zero.
@@ -146,6 +149,8 @@ data class Vec2(override var x: Float, override var y: Float) : Vec2c {
     override val vv: Vec2 get() = yy
 
     override val length get() = sqrt(x * x + y * y)
+
+    override val abs: Vec2 get() = Vec2(x.absoluteValue, y.absoluteValue)
 
     override val normal get() = length.let { if (it > 0) this / it else Vec2(0) }
     override val normalUnsafe get() = this / length
@@ -275,6 +280,8 @@ interface Vec3c : Iterable<Float> {
     val normal: Vec3
     val normalUnsafe: Vec3
 
+    val floor: Vec3
+
     infix fun dot(v: Vec3c): Float
     infix fun cross(v: Vec3c): Vec3
 
@@ -342,6 +349,8 @@ data class Vec3(override var x: Float, override var y: Float, override var z: Fl
     override val normal get() = length.let { if (it > 0) this / it else Vec3(0) }
     override val normalUnsafe get() = this / length
 
+    override val floor: Vec3 get() = Vec3(kotlin.math.floor(x), kotlin.math.floor(y), kotlin.math.floor(z))
+
     constructor() : this(0)
     constructor(s: Number) : this(s, s, s)
     constructor(x: Number, y: Number, z: Number) : this(x.toFloat(), y.toFloat(), z.toFloat())
@@ -352,6 +361,7 @@ data class Vec3(override var x: Float, override var y: Float, override var z: Fl
 
     companion object {
         val ZERO = Vec3(0).toConst()
+        val ONE = Vec3(1).toConst()
         val UP = Vec3(0, 1, 0).toConst()
         val FORWARD = Vec3(0, 0, 1).toConst()
     }
@@ -1267,6 +1277,8 @@ interface Quatc {
 
     val isFinite: Boolean
 
+    fun rotate(x: Float = 0f, y: Float = 0f, z: Float = 0f, dest: Quat = Quat()): Quat
+
     fun slerp(other: Quatc, t: Float): Quat
 
     operator fun times(q: Quatc): Quat
@@ -1311,22 +1323,6 @@ data class Quat(
             this.y = y * cz - x * sz
             this.z = w * sz - z * cz
             this.w = w * cz + z * sz
-
-            //TODO move this to the mutating `rotate` method
-//            val yx = cy * sx
-//            val yy = sy * cx
-//            val yz = sy * cx
-//            val yw = cy * cx
-//
-//            val x = yx * cz + yy * sz
-//            val y = yy * cz - yx * sz
-//            val z = yw * sz - yz * cz
-//            val w = yw * cz + yz * sz
-//
-//            this.x = this.w * x + (this.x * w + (this.y * z + (-this.z * y)))
-//            this.y = this.w * y + (-this.x * z + (this.y * w + (this.z * x)))
-//            this.x = this.w * z + (this.x * y + (-this.y * x + (this.z * w)))
-//            this.x = this.w * w + (-this.x * x + (-this.y * y + (-this.z * z)))
         }
     private val _eulerAnglesYXZ = Vec3()
 
@@ -1334,6 +1330,38 @@ data class Quat(
 
     constructor() : this(0f, 0f, 0f, 1f)
     constructor(q: Quat) : this(q.x, q.y, q.z, q.w)
+
+    fun rotateAssign(x: Float = 0f, y: Float = 0f, z: Float = 0f) = rotate(x, y, z, this)
+    override fun rotate(x: Float, y: Float, z: Float, dest: Quat): Quat {
+        val sx = sin(x * 0.5f)
+        val cx = cos(x * 0.5f)
+        val sy = sin(y * 0.5f)
+        val cy = cos(y * 0.5f)
+        val sz = sin(z * 0.5f)
+        val cz = cos(z * 0.5f)
+
+        val yx = cy * sx
+        val yy = sy * cx
+        val yz = sy * cx
+        val yw = cy * cx
+
+        val nx = yx * cz + yy * sz
+        val ny = yy * cz - yx * sz
+        val nz = yw * sz - yz * cz
+        val nw = yw * cz + yz * sz
+
+        val ox = dest.x
+        val oy = dest.y
+        val oz = dest.z
+        val ow = dest.w
+
+        dest.x = ow * nx + (ox * nw + (oy * nz + (-oz * ny)))
+        dest.y = ow * ny + (-ox * nz + (oy * nw + (oz * nx)))
+        dest.z = ow * nz + (ox * ny + (-oy * nx + (oz * nw)))
+        dest.w = ow * nw + (-ox * nx + (-oy * ny + (-oz * nz)))
+
+        return dest
+    }
 
     override fun slerp(other: Quatc, t: Float): Quat {
         val cosom = x * other.x + (y * other.y + (z * other.z + (w * other.w)))

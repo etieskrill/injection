@@ -2,6 +2,7 @@ package org.etieskrill.engine.scene.container
 
 import org.etieskrill.engine.input.KeyEvent
 import org.etieskrill.engine.scene.Batch
+import org.etieskrill.engine.scene.getPreferredNodePosition
 
 /**
  * A node with a single child.
@@ -61,7 +62,7 @@ open class Container(child: org.etieskrill.engine.scene.Node<*>? = null) : org.e
                 computedFixedSize = true
             }
             layout()
-            position = _root_ide_package_.org.etieskrill.engine.scene.getPreferredNodePosition(
+            position = getPreferredNodePosition(
                 this@Container.formattedSize,
                 this
             )

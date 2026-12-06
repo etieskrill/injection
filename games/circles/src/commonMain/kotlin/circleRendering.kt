@@ -47,13 +47,14 @@ private fun renderCircleSlot(
 
             //TODO draw rune
             // - add rune atlas
-            drawCircle(position, 0.7f * size, 0.005f, colour, sdfs)
+            drawTriangle(position, 0.4f * size, 0.2f, colour, sdfs)
         }
 
         is Circle -> {
             val colour = rune.storedVis.maxByOrNull { it.value }?.key?.colour?.let { Vec4(it) } ?: Vec4(1f)
             colour.w *= lerp(0.2f, 1f, (rune.storedVis.maxByOrNull { it.value }?.value ?: 0f) / rune.visCapacity)
 
+            drawCircle(position, 0.7f * size, 0.005f, colour, sdfs)
             for (i in rune.auxRunes.indices) {
                 drawCircle(position, size + (0.2f * size * i), 0.005f, colour, sdfs)
             }
@@ -71,7 +72,7 @@ private fun renderCircleSlot(
                         val auxPos = Vec2(cos(angle), sin(angle)) * (size - 0.075f) + position
 
                         //TODO draw rune with rotation
-                        drawCircle(auxPos, 0.15f * size, 0.005f, colour, sdfs, true)
+                        drawCircle(auxPos, 0.2f * size, 0.005f, colour, sdfs, true)
                     }
 
                     if (rune.runes.isNotEmpty()) {
@@ -105,8 +106,22 @@ private fun drawCircle(
         )
     }
     sdfs += SDFShader.SDFVertex(
-        position = position, rotation = 0f, size = size, thickness = thickness, glowStrength = 0.02f, colour = colour,
+        position = position, rotation = 0f, size = size, thickness = thickness, glowStrength = 0.015f, colour = colour,
         shapeType = SDFShader.SHAPE_CIRCLE, styleType = SDFShader.STYLE_LINE, layerType = SDFShader.LAYER_ADD,
+        blendStrength = 0f,
+    )
+}
+
+private fun drawTriangle(
+    position: Vec2c,
+    size: Float,
+    thickness: Float,
+    colour: Vec4c,
+    sdfs: MutableList<SDFShader.SDFVertex>
+) {
+    sdfs += SDFShader.SDFVertex(
+        position = position, rotation = 0f, size = size, thickness = thickness, glowStrength = 0.015f, colour = colour,
+        shapeType = SDFShader.SHAPE_TRIANGLE, styleType = SDFShader.STYLE_LINE, layerType = SDFShader.LAYER_ADD,
         blendStrength = 0f,
     )
 }

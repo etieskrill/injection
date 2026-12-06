@@ -33,7 +33,7 @@ kotlin {
             implementation(libs.kotlin.coroutines)
 
             //LWJGL native interfaces
-            implementation(platform("org.lwjgl:lwjgl-bom:${libs.versions.lwjgl.get()}"))
+//            implementation(platform("org.lwjgl:lwjgl-bom:${libs.versions.lwjgl.get()}"))
 
             implementation(libs.bundles.lwjgl)
 
@@ -45,14 +45,17 @@ kotlin {
             }
 
             //TODO surely these can be moved to the version catalog too
-            runtimeOnly("org.lwjgl:lwjgl::$lwjglNatives")
-            runtimeOnly("org.lwjgl:lwjgl-assimp::$lwjglNatives")
-            runtimeOnly("org.lwjgl:lwjgl-freetype::$lwjglNatives")
-            runtimeOnly("org.lwjgl:lwjgl-glfw::$lwjglNatives")
-            runtimeOnly("org.lwjgl:lwjgl-openal::$lwjglNatives")
-            runtimeOnly("org.lwjgl:lwjgl-opengl::$lwjglNatives")
-            runtimeOnly("org.lwjgl:lwjgl-stb::$lwjglNatives")
-            runtimeOnly("org.lwjgl:lwjgl-meshoptimizer::$lwjglNatives")
+            //apparently version catalogs specifically do not support classifiers, so probably not
+            //https://docs.gradle.org/current/userguide/version_catalogs.html#sec:toml-limitations
+            val lwjglVersion = "${libs.versions.lwjgl.get()}:$lwjglNatives"
+            runtimeOnly("org.lwjgl:lwjgl:$lwjglVersion")
+            runtimeOnly("org.lwjgl:lwjgl-assimp:$lwjglVersion")
+            runtimeOnly("org.lwjgl:lwjgl-freetype:$lwjglVersion")
+            runtimeOnly("org.lwjgl:lwjgl-glfw:$lwjglVersion")
+            runtimeOnly("org.lwjgl:lwjgl-openal:$lwjglVersion")
+            runtimeOnly("org.lwjgl:lwjgl-opengl:$lwjglVersion")
+            runtimeOnly("org.lwjgl:lwjgl-stb:$lwjglVersion")
+            runtimeOnly("org.lwjgl:lwjgl-meshoptimizer:$lwjglVersion")
 
             api("io.github.etieskrill.injection.extension.shader.dsl:shader-dsl-lib:1.0.0-SNAPSHOT")
 

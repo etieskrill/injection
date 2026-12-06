@@ -13,7 +13,7 @@ enum class BufferAccessType { DRAW, READ, COPY }
 
 open class BufferObject<T>(
     override val accessor: BufferAccessor<T>,
-    val numElements: Int,
+    val numElements: Int, //TODO when set by setData(elements: Collection<T>) this should return elements.size() instead of total buffer size
 
     val type: BufferType = BufferType.ARRAY,
     val accessFrequency: BufferAccessFrequency = BufferAccessFrequency.STATIC,
@@ -34,6 +34,7 @@ open class BufferObject<T>(
     //TODO add flag to retain buffer upon load, and use new buffer for each set by default
     override val buffer: ByteBuffer = ByteBuffer(byteSize.toLong())
 
+    internal var clearVersion = 0L
     internal var version = 0L
 
     override fun setData(elements: Collection<T>) {
@@ -59,6 +60,11 @@ open class BufferObject<T>(
         version++
     }
 
+    /**
+     * Fills `this` buffer with zeroes.
+     */
+    fun clear() = clearVersion++
+
 }
 
 /**
@@ -71,6 +77,7 @@ internal expect open class BufferObjectInstance<T> : Disposable {
     val context: GraphicsContext
 
     internal var version: Long
+    internal var clearVersion: Long
 
     /**
      * Returns a byte buffer containing the data in the buffer object. On the first call to this method (or getting

@@ -8,8 +8,8 @@ import net.bifreus.kml.Vec4
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.entity.component.Drawable
 import org.etieskrill.engine.entity.component.Transform
-import org.etieskrill.engine.entity.service.impl.DeferredRenderService
 import org.etieskrill.engine.graphics.buffer.StorageBufferObject
+import org.etieskrill.engine.graphics.camera.OrthographicCamera
 import org.etieskrill.engine.graphics.camera.PerspectiveCamera
 import org.etieskrill.engine.graphics.framebuffer.FrameBuffer
 import org.etieskrill.engine.graphics.framebuffer.FrameBufferAttachmentType.COLOUR0
@@ -25,7 +25,14 @@ import org.etieskrill.engine.graphics.texture.Texture2D
 import org.etieskrill.engine.graphics.texture.TextureFormat
 import org.etieskrill.engine.graphics.texture.TextureMinFilter
 import org.etieskrill.engine.graphics.texture.TextureType
-import org.etieskrill.engine.input.controller.CursorCameraController
+import org.etieskrill.engine.scene.Batch
+import org.etieskrill.engine.scene.Node
+import org.etieskrill.engine.scene.Scene
+import org.etieskrill.engine.scene.container.Container
+import org.etieskrill.engine.scene.container.VBox
+import org.etieskrill.engine.scene.element.Button
+import org.etieskrill.engine.scene.element.Label
+import org.etieskrill.engine.scene.element.TextField
 import org.etieskrill.engine.window.Window
 import org.etieskrill.engine.window.WindowMode
 import org.etieskrill.engine.window.WindowSize
@@ -95,7 +102,7 @@ class Main : App(
         entitySystem.addServices(
             CircleService(object : VisEnvironment {
                 override fun requestVis(id: Int, type: VisType, position: Vec3c, strength: Float, max: Float) = Unit
-                override fun getVis(id: Int, type: VisType) = 5f
+                override fun getVis(id: Int, type: VisType) = 1.5f
                 override fun update(delta: Float) = Unit
             }),
             HeatService(object : Environment {
@@ -103,7 +110,7 @@ class Main : App(
                 override fun addHeatEnergy(position: Vec3c, energy: Float) = Unit
                 override fun update(delta: Float) = Unit
             }),
-            DeferredRenderService(renderer, window.screenBuffer, camera)
+//            DeferredRenderService(renderer, window.screenBuffer, camera)
         )
 
         entitySystem.createEntity {
@@ -116,8 +123,20 @@ class Main : App(
             }, shader.shader as Shader)
         }
 
-        window.cursorInputs += CursorCameraController(camera)
-        window.cursor.disable()
+//        window.cursorInputs += CursorCameraController(camera)
+//        window.cursor.disable()
+
+        window.scene = Scene(
+            Batch(window.screenBuffer, renderer, textRenderer),
+            Container(
+                VBox(
+                TextField(pacer),
+                Button(Label("Apply")) {
+                }
+            ).apply { alignment = Node.Alignment.CENTER_RIGHT; margin = Vec4(10f) }
+            ),
+            OrthographicCamera(window.size)
+        )
     }
 
     override fun loop(delta: Double) {
@@ -131,8 +150,8 @@ class Main : App(
         screenPipeline.shader.apply {
             sprite = sdfColourBuffer
             useSpriteColour = true
-            position = window.size.toFloat() - Vec2(200f)
-            size = Vec2(200f)
+            position = (window.size.toFloat() / 2f) - Vec2(250f)
+            size = Vec2(500f)
             windowSize = window.size.toFloat()
         }
         renderer.render(screenPipeline)

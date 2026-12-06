@@ -1,35 +1,31 @@
 package particle
 
+import net.bifreus.kml.AABB
+import net.bifreus.kml.AABBc
+import net.bifreus.kml.Vec3
+import net.bifreus.kml.Vec3c
+import net.bifreus.kml.Vec3ic
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.entity.component.Transform
 import org.etieskrill.engine.entity.service.impl.RenderService
 import org.etieskrill.engine.graphics.camera.PerspectiveCamera
 import org.etieskrill.engine.graphics.particle.ParticleEmitter
 import org.etieskrill.engine.graphics.particle.ParticleNode
-import org.joml.Vector3f
-import org.joml.Vector3fc
-import org.joml.Vector3i
-import org.joml.Vector3ic
-import org.joml.Vector4f
-import org.joml.minus
-import org.joml.plus
-import org.joml.primitives.AABBf
-import org.joml.primitives.AABBfc
-import org.joml.times
 import kotlin.time.Duration.Companion.milliseconds
 
 class FireParticle(
-    val position: Vector3f = Vector3f(),
-    val prevPosition: Vector3f = Vector3f(),
+    val position: Vec3 = Vec3(),
+    val prevPosition: Vec3 = Vec3(),
     val radius: Float = 1f,
     val temperature: Float = 0f
 )
 
 internal class Grid(
-    boundingVolume: AABBfc,
-    cellSize: Vector3fc,
+    boundingVolume: AABBc,
+    cellSize: Vec3c,
 ) {
-    private val gridSize: Vector3ic = (boundingVolume.extent(Vector3f()) / cellSize).floor().toInt()
+    private val gridSize: Vec3ic = (boundingVolume.size / cellSize).floor.toInt()
     private val grid: List<List<FireParticle>> = listOf()
 
     internal val neighbours = Neighbours()
@@ -37,7 +33,7 @@ internal class Grid(
     fun setParticles(particles: List<FireParticle>) {
     }
 
-    operator fun get(x: Int, y: Int) = grid[y * gridSize.x() + x]
+    operator fun get(x: Int, y: Int) = grid[y * gridSize.x + x]
 
     inner class Neighbours {
         operator fun get(x: Int, y: Int): List<FireParticle> = TODO()
@@ -47,7 +43,7 @@ internal class Grid(
 class FireParticleContainer(
     private val numParticles: Int,
     private val particleSize: Float,
-    private val boundingVolume: AABBfc,
+    private val boundingVolume: AABBc,
 ) {
     val particles = mutableListOf<FireParticle>()
 
@@ -55,7 +51,7 @@ class FireParticleContainer(
         if (particles.size >= numParticles) return
         particles.add(
             FireParticle(
-                Vector3f(
+                Vec3(
 //            cos(particles.size.toDouble() * 10f / numParticles).toFloat() / 50f,
 //            -0.5f,
 //            sin(particles.size.toDouble() * 10f / numParticles).toFloat() / 50f
@@ -66,7 +62,7 @@ class FireParticleContainer(
     }
 
     fun update(delta: Double) {
-        val gravity = Vector3f(0f, -10f, 0f)
+        val gravity = Vec3(0f, -10f, 0f)
 
         particles.forEachIndexed { index, it ->
             if (index == 0) println(
@@ -81,34 +77,34 @@ class FireParticleContainer(
                         x = x.coerceAtLeast(0f); y = y.coerceAtLeast(0f); z = z.coerceAtLeast(0f)
                     }) * (delta * delta).toFloat()
 
-            it.prevPosition.set(it.position)
-            it.position.set(newPosition)
+            it.prevPosition(it.position)
+            it.position(newPosition)
 
             particles.forEach { other ->
                 if (other == it) return@forEach
                 val distance = it.position - other.position
-                val depth = it.radius + other.radius - distance.length()
+                val depth = it.radius + other.radius - distance.length
                 println(it.position)
                 if (index == 0) println("Distance: $distance, radius: ${it.radius}, other radius: ${other.radius}, depth: $depth")
                 if (depth <= 0f) return@forEach
 
-                val normal = if (distance.length() == 0f) Vector3f(0f) else distance.normalize()
-                it.position.sub(normal * depth / 2f)
-                it.prevPosition.sub(normal * depth / 2f)
-                other.position.add(normal * depth / 2f)
-                other.prevPosition.add(normal * depth / 2f)
+                val normal = distance.normalize() * (depth / 2f)
+                it.position(it.position - normal)
+                it.prevPosition(it.prevPosition - normal)
+                other.position(other.position + normal)
+                other.prevPosition(other.prevPosition + normal)
             }
 
-            val xOverlap = Math.clamp(it.position.x + it.radius - boundingVolume.minX(), Float.NEGATIVE_INFINITY, 0f) +
-                    Math.clamp(it.position.x + it.radius - boundingVolume.maxX(), 0f, Float.POSITIVE_INFINITY)
-            val yOverlap = Math.clamp(it.position.y + it.radius - boundingVolume.minY(), Float.NEGATIVE_INFINITY, 0f) +
-                    Math.clamp(it.position.y + it.radius - boundingVolume.maxY(), 0f, Float.POSITIVE_INFINITY)
-            val zOverlap = Math.clamp(it.position.z + it.radius - boundingVolume.minZ(), Float.NEGATIVE_INFINITY, 0f) +
-                    Math.clamp(it.position.z + it.radius - boundingVolume.maxZ(), 0f, Float.POSITIVE_INFINITY)
+            val xOverlap = Math.clamp(it.position.x + it.radius - boundingVolume.minX, Float.NEGATIVE_INFINITY, 0f) +
+                    Math.clamp(it.position.x + it.radius - boundingVolume.maxX, 0f, Float.POSITIVE_INFINITY)
+            val yOverlap = Math.clamp(it.position.y + it.radius - boundingVolume.minY, Float.NEGATIVE_INFINITY, 0f) +
+                    Math.clamp(it.position.y + it.radius - boundingVolume.maxY, 0f, Float.POSITIVE_INFINITY)
+            val zOverlap = Math.clamp(it.position.z + it.radius - boundingVolume.minZ, Float.NEGATIVE_INFINITY, 0f) +
+                    Math.clamp(it.position.z + it.radius - boundingVolume.maxZ, 0f, Float.POSITIVE_INFINITY)
 
-            it.position.sub(xOverlap, yOverlap, zOverlap)
+            it.position(it.position - Vec3(xOverlap, yOverlap, zOverlap))
 //            it.prevPosition.sub(xOverlap, yOverlap, zOverlap)
-            it.prevPosition.set(
+            it.prevPosition(
                 if (xOverlap > 0f) it.position.x else it.prevPosition.x - xOverlap,
                 if (yOverlap > 0f) it.position.y else it.prevPosition.y - yOverlap,
                 if (zOverlap > 0f) it.position.z else it.prevPosition.z - zOverlap
@@ -121,8 +117,6 @@ class FireParticleContainer(
     }
 }
 
-fun Vector3fc.toInt() = Vector3i(x().toInt(), y().toInt(), z().toInt())
-
 //---------------------------------------------------------------------
 
 fun main() = FireSim.run()
@@ -130,7 +124,7 @@ fun main() = FireSim.run()
 object FireSim : App() {
     const val NUM_PARTICLES = 2
     const val PARTICLE_SIZE = 0.1f
-    val container = FireParticleContainer(NUM_PARTICLES, PARTICLE_SIZE, AABBf(-1f, 0f, -1f, 1f, 5f, 1f))
+    val container = FireParticleContainer(NUM_PARTICLES, PARTICLE_SIZE, AABB(-1f, 0f, -1f, 1f, 5f, 1f))
     val emitter = ParticleEmitter(numParticles = NUM_PARTICLES, size = 2f * PARTICLE_SIZE)
 
     override fun init() {
@@ -162,8 +156,8 @@ object FireSim : App() {
         container.update(delta)
 
         emitter.setParticles(container.particles) { fireParticle, particle ->
-            particle.position.set(fireParticle.position)
-            particle.colour.set(Vector4f(1f, 0f, 0f, 1f))
+            particle.position(fireParticle.position)
+            particle.colour(Vec4(1f, 0f, 0f, 1f))
         }
     }
 }

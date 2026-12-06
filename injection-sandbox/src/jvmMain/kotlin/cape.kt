@@ -1,3 +1,4 @@
+import net.bifreus.kml.Vec3
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.entity.Entity
 import org.etieskrill.engine.entity.component.Transform
@@ -15,35 +16,29 @@ import org.etieskrill.engine.time.LoopPacer
 import org.etieskrill.engine.window.Window
 import org.etieskrill.engine.window.WindowMode
 import org.etieskrill.engine.window.WindowSize
-import org.joml.Vector3f
-import org.joml.minus
-import org.joml.minusAssign
-import org.joml.plus
-import org.joml.plusAssign
-import org.joml.times
 import org.lwjgl.stb.STBPerlin.stb_perlin_noise3
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.min
 
-val height = 20
-val width = 8
+const val height = 20
+const val width = 8
 
 data class ClothPoint(
-    val position: Vector3f,
+    val position: Vec3,
     val fixed: Boolean,
     var up: ClothPoint? = null,
     var left: ClothPoint? = null,
     var down: ClothPoint? = null,
     var right: ClothPoint? = null,
-    val prevPosition: Vector3f = Vector3f(position),
-    val initialPosition: Vector3f = Vector3f(position)
+    val prevPosition: Vec3 = Vec3(position),
+    val initialPosition: Vec3 = Vec3(position)
 )
 
 data class ClothCollider(val points: List<ClothPoint>)
 
 class ClothPhysicsService(val pacer: LoopPacer) : Service {
-    override fun canProcess(entity: Entity) = entity.hasComponents(ClothCollider::class.java)
+    override fun canProcess(entity: Entity) = entity.hasComponents<ClothCollider>()
 
     override fun process(targetEntity: Entity, entities: List<Entity>, delta: Double) {
         val points = targetEntity.getComponent<ClothCollider>()!!.points
@@ -51,7 +46,7 @@ class ClothPhysicsService(val pacer: LoopPacer) : Service {
         for (point in points) {
             if (point.fixed) continue
 
-            val gravity = Vector3f(0f, -10f, 0f)
+            val gravity = Vec3(0f, -10f, 0f)
 
             val noise = stb_perlin_noise3(
                 pacer.timerTimeSeconds.toFloat() + point.position.x,
@@ -65,12 +60,12 @@ class ClothPhysicsService(val pacer: LoopPacer) : Service {
             ) + 1f)
             val windStr = (noise + 1f) / 2f
             val dir = noise / 2f
-            val wind = Vector3f(0.5f + dir, 0f, 0.5f + (1f - dir)).normalize() * (windStr * windAmp * windAmp)
+            val wind = Vec3(0.5f + dir, 0f, 0.5f + (1f - dir)).normalize() * (windStr * windAmp * windAmp)
 
             val newPosition = point.position + (point.position - point.prevPosition) * 0.99f +
                     (gravity + wind) * (delta.toFloat() * delta.toFloat())
-            point.prevPosition.set(point.position)
-            point.position.set(newPosition)
+            point.prevPosition(point.position)
+            point.position(newPosition)
         }
 
         repeat(8) {
@@ -86,20 +81,20 @@ class ClothPhysicsService(val pacer: LoopPacer) : Service {
                 down?.constrainMesh(delta, position)
                 right?.constrainMesh(delta, position)
             }
-            if (point.fixed) point.position.set(point.initialPosition)
+            if (point.fixed) point.position(point.initialPosition)
         }
     }
 
-    fun ClothPoint.constrainMesh(delta: Float, otherPosition: Vector3f) {
+    fun ClothPoint.constrainMesh(delta: Float, otherPosition: Vec3) {
         val normal = position - otherPosition
-        val distance = normal.length() - (1f / (height / 2f))
+        val distance = normal.length - (1f / (height / 2f))
 
         if (distance < 0f) return
 
         var force = 1000f * (exp(distance) - 1) * delta * delta / 2f //haha magic constant goes brrr
         force = min(force, 1f)
-        position.minusAssign(normal.normalize() * force)
-        otherPosition.plusAssign(normal.normalize() * force)
+        position(position - normal.normalize() * force)
+        otherPosition(otherPosition + normal.normalize() * force)
     }
 }
 
@@ -107,7 +102,7 @@ class ClothRenderService(val renderer: Renderer, val camera: Camera) : Service {
     val pointModel = model("clothPoint") { sphere(0.01f, 20) }
     val shader = StaticShader()
 
-    override fun canProcess(entity: Entity) = entity.hasComponents(ClothCollider::class.java)
+    override fun canProcess(entity: Entity) = entity.hasComponents<ClothCollider>()
 
     override fun process(targetEntity: Entity, entities: List<Entity>, delta: Double) {
         val transform = targetEntity.getComponent<Transform>()!!
@@ -116,14 +111,14 @@ class ClothRenderService(val renderer: Renderer, val camera: Camera) : Service {
         val pointTransform = Transform()
         for (point in clothCollider.points) {
             pointTransform.set(transform)
-            pointTransform.position.plusAssign(point.position)
+            pointTransform.position += point.position
 
             shader.setUniform("globalLights", arrayOf(
                 DirectionalLight(
-                    Vector3f(-1f),
-                    Vector3f(0.05f),
-                    Vector3f(1f),
-                    Vector3f(1f),
+                    -Vec3.ONE,
+                    Vec3(0.05f),
+                    Vec3.ONE,
+                    Vec3.ONE,
                 )
             ))
 
@@ -143,7 +138,7 @@ object Cape : App(
         val points = mutableListOf<MutableList<ClothPoint>>()
         for (y in 0..height) {
             for (x in 0..width) {
-                val position = Vector3f((x - (width / 2f)) / (height / 2f), y / (height / 2f) - 1f, 0f)
+                val position = Vec3((x - (width / 2f)) / (height / 2f), y / (height / 2f) - 1f, 0f)
                 val point = ClothPoint(position, y == height && (abs(x.toFloat() - width / 2f) > 2f))
                 points.getOrNull(y)?.add(point)
                     ?: points.add(mutableListOf(point))

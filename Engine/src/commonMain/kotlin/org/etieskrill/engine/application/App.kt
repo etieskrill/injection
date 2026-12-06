@@ -45,12 +45,13 @@ abstract class App(
 
     protected val timer = StepTimer()
 
-    protected open val uiDispatcher: CoroutineDispatcher = ImmediateDispatcher.limitedParallelism(1)
-    protected open val uiScope = CoroutineScope(uiDispatcher)
+    protected open val uiContext: CoroutineContext = ImmediateDispatcher.limitedParallelism(1)
+    protected open val uiScope = CoroutineScope(uiContext)
 
     fun uiDo(block: suspend CoroutineScope.() -> Unit) = uiScope.launch(block = block)
 
     object ImmediateDispatcher : CoroutineDispatcher() { //FIXME why it not immediate tho
+        //maybe override isDispatchNeeded and dispatchYield too? i should really dig into how these work at some point
         override fun dispatch(context: CoroutineContext, block: Runnable) = block.run()
     }
 

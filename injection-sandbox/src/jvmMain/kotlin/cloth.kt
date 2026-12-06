@@ -1,6 +1,7 @@
 import Cloth.POINTS_DIM
 import Cloth.clothPoints
 import Cloth.mainSphere
+import net.bifreus.kml.Vec3
 import org.etieskrill.engine.application.App
 import org.etieskrill.engine.entity.Entity
 import org.etieskrill.engine.entity.component.DirectionalLightComponent
@@ -17,16 +18,7 @@ import org.etieskrill.engine.input.controller.KeyCameraController
 import org.etieskrill.engine.window.Window
 import org.etieskrill.engine.window.WindowMode
 import org.etieskrill.engine.window.WindowSize
-import org.joml.Vector3f
-import org.joml.minus
-import org.joml.minusAssign
-import org.joml.plus
-import org.joml.plusAssign
-import org.joml.primitives.Planef
-import org.joml.primitives.Spheref
-import org.joml.times
 import org.lwjgl.opengl.GL11C.*
-import org.lwjgl.opengl.GL30C.glBindVertexArray
 import org.lwjgl.opengl.GL30C.glGenVertexArrays
 import kotlin.math.exp
 
@@ -52,7 +44,7 @@ object Cloth : App(
     val mainSphere = entitySystem.createEntity {
         +Transform()
         +Drawable(model("sphere") { sphere(1f, 1000) })
-        +StaticCollider(Spheref(0f, 0f, 0f, 1f))
+        +StaticCollider(Sphere(0f, 0f, 0f, 1f))
     }
 
     val clothPoints: List<Entity>
@@ -68,10 +60,10 @@ object Cloth : App(
         entitySystem.createEntity {
             +DirectionalLightComponent(
                 DirectionalLight(
-                    Vector3f(-1f),
-                    Vector3f(0f),
-                    Vector3f(1f),
-                    Vector3f(1f)
+                    -Vec3.ONE,
+                    Vec3.ZERO,
+                    Vec3.ONE,
+                    Vec3.ONE
                 ), null, null
             )
         }
@@ -80,11 +72,11 @@ object Cloth : App(
         val clothPointModel = model("clothPoint") { sphere(0.01f, 20) }
         for (y in 0..<POINTS_DIM) {
             for (x in 0..<POINTS_DIM) {
-                val position = Vector3f(x.toFloat() / (POINTS_DIM / 2f) - 1, 1.5f, y.toFloat() / (POINTS_DIM / 2f) - 1)
+                val position = Vec3(x.toFloat() / (POINTS_DIM / 2f) - 1, 1.5f, y.toFloat() / (POINTS_DIM / 2f) - 1)
                 val entity = entitySystem.createEntity {
                     +Transform(position = position)
                     +Drawable(clothPointModel)
-                    +DynamicCollider(Spheref(0f, 0f, 0f, 0.01f), position)
+                    +DynamicCollider(Sphere(0f, 0f, 0f, 0.01f), position)
                 }
                 points.getOrNull(y)?.add(entity)
                     ?: points.add(mutableListOf(entity))
@@ -109,7 +101,7 @@ object Cloth : App(
 
         entitySystem.addServices(
             RenderService(window.screenBuffer, renderer, camera, window.size).apply {
-                postEffectsFrameBuffer.clearColour.set(0.05f, 0.05f, 0.05f, 1f)
+                postEffectsFrameBuffer.clearColour(0.05f, 0.05f, 0.05f, 1f)
                 blur = false
             }
         )
@@ -121,7 +113,7 @@ object Cloth : App(
     }
 
     override fun render() {
-        gridShader.setUniform("position", Vector3f(0f))
+        gridShader.setUniform("position", Vec3.ZERO)
         gridShader.setUniform("camera", camera)
 
         TODO("cloth rendering")
@@ -143,10 +135,10 @@ object Cloth : App(
 
             val gravity = 5f
             val newPosition = (transform.position * 2f) - collider.prevPosition +
-                    Vector3f(0f, -gravity, 0f) * (delta * delta).toFloat()
+                    Vec3(0f, -gravity, 0f) * (delta * delta).toFloat()
 
-            collider.prevPosition.set(transform.position)
-            transform.position.set(newPosition)
+            collider.prevPosition(transform.position)
+            transform.position(newPosition)
         }
 
         repeat(4) {
@@ -159,10 +151,10 @@ object Cloth : App(
             for (y in 0..<POINTS_DIM) {
                 for (x in 0..<POINTS_DIM) {
                     val position =
-                        Vector3f(x.toFloat() / (POINTS_DIM / 2f) - 1, 1.5f, y.toFloat() / (POINTS_DIM / 2f) - 1)
+                        Vec3(x.toFloat() / (POINTS_DIM / 2f) - 1, 1.5f, y.toFloat() / (POINTS_DIM / 2f) - 1)
                     clothPoints[y * POINTS_DIM + x].apply {
-                        getComponent<Transform>()!!.position.set(position)
-                        getComponent<DynamicCollider>()!!.prevPosition.set(position)
+                        getComponent<Transform>()!!.position(position)
+                        getComponent<DynamicCollider>()!!.prevPosition(position)
                     }
                 }
             }
@@ -179,10 +171,10 @@ fun update(delta: Float) {
         val otherCollider = mainSphere.getComponent<StaticCollider>()!!
 
         val normal = transform.position - otherTransform.position
-        val overlap = normal.length() - (collider.shape as Spheref).r - (otherCollider.shape as Spheref).r
+        val overlap = normal.length - (collider.shape as Sphere).r - (otherCollider.shape as Sphere).r
         if (overlap > 0) continue
 
-        transform.position.minusAssign(normal.normalize() * overlap)
+        transform.position(transform.position - (normal.normalize() * overlap))
     }
 
     for (point in clothPoints) {
@@ -196,26 +188,28 @@ fun update(delta: Float) {
     }
 }
 
-fun Entity.constrainMesh(delta: Float, otherPosition: Vector3f) {
+fun Entity.constrainMesh(delta: Float, otherPosition: Vec3) {
     val position = getComponent<Transform>()!!.position
     val normal = position - otherPosition
-    val distance = normal.length() - (2f / POINTS_DIM)
+    val distance = normal.length - (2f / POINTS_DIM)
 
     if (distance < 0f) return
 
     val force = 50000f * (exp(distance) - 1) * delta * delta / 2f //haha magic constant goes brrr
-    position.minusAssign(normal.normalize() * force)
-    otherPosition.plusAssign(normal.normalize() * force)
+    position(position - (normal.normalize() * force))
+    otherPosition(otherPosition + (normal.normalize() * force))
 }
 
 open class StaticCollider protected constructor(val shape: Any) {
-    constructor(sphere: Spheref) : this(sphere as Any)
-    constructor(plane: Planef) : this(plane as Any)
+    constructor(sphere: Sphere) : this(sphere as Any)
+//    constructor(plane: Planef) : this(plane as Any)
 }
 
-class DynamicCollider private constructor(shape: Any, val prevPosition: Vector3f = Vector3f()) : StaticCollider(shape) {
-    constructor(sphere: Spheref, prevPosition: Vector3f) : this(sphere as Any, Vector3f(prevPosition))
-    constructor(plane: Planef, prevPosition: Vector3f) : this(plane as Any, Vector3f(prevPosition))
+class DynamicCollider private constructor(shape: Any, val prevPosition: Vec3 = Vec3()) : StaticCollider(shape) {
+    constructor(sphere: Sphere, prevPosition: Vec3) : this(sphere as Any, Vec3(prevPosition))
+//    constructor(plane: Planef, prevPosition: Vec3) : this(plane as Any, Vec3(prevPosition))
 }
 
 class MeshNeighbours(val up: Entity?, val left: Entity?, val down: Entity?, val right: Entity?)
+
+data class Sphere(val x: Float, val y: Float, val z: Float, val r: Float)

@@ -19,7 +19,7 @@ class TextEditor(font: Font) {
 
     val selector = Selector()
     var font: Font = font; get() = field; set(value) = TODO()
-    var size: Vec2i? = null
+    var size: Vec2i? = null //TODO is this meant as a grid view or the rendered text size
 
     fun write(c: Char) {
         when (c) {

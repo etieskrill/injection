@@ -31,7 +31,20 @@ class TextField(
     private val highlightColour = Vec4(0.4f, 0.4f, 1f, 1f)
 
     override fun computeFixedSizes() {
-        formattedSize(size)
+        when (scaleMode) {
+            ScaleMode.FIXED -> {
+                formattedSize = size
+                computedFixedSize = true
+            }
+
+            ScaleMode.CONTENT -> {
+                //TODO re-add a getRenderedSize to either font or TextRenderer - or separate out a TextShaper - tho Glyph is already quite closely mingled with Font, so...
+                formattedSize = Vec2(100)
+                computedFixedSize = true
+            }
+
+            ScaleMode.GROW -> computedFixedSize = false
+        }
     }
 
     override fun render(batch: Batch) {

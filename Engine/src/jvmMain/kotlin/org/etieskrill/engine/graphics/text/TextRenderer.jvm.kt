@@ -176,6 +176,8 @@ actual class TextRenderer actual constructor(
         context.withContext {
             context.cullingMode = CullingMode.NONE
             context.alphaMode = AlphaMode.SOURCE_ALPHA
+            context.depthTest = false
+            context.depthWrite = false
             GL11C.glDrawArrays(GL11C.GL_POINTS, 0, numChars)
         }
 

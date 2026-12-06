@@ -60,6 +60,7 @@ import org.jetbrains.kotlin.ir.types.classifierOrFail
 import org.jetbrains.kotlin.ir.types.getClass
 import org.jetbrains.kotlin.ir.types.isArray
 import org.jetbrains.kotlin.ir.types.typeOrFail
+import org.jetbrains.kotlin.ir.util.dump
 import org.jetbrains.kotlin.ir.util.findDeclaration
 import org.jetbrains.kotlin.ir.util.getArgumentsWithIr
 import org.jetbrains.kotlin.ir.util.getNameWithAssert
@@ -105,7 +106,7 @@ internal class IrShaderGenerationExtension(
             val (shaderClasses, files) = getShaderClasses(moduleFragment)
 
             for ((shader, types) in shaderClasses) {
-                val data = analyseShaderClasses(shader, types, files)
+                val data = analyseShaderClasses(shader, types, files[shader]!!)
 
                 val shaderSource = generateGlsl(
                     data,
@@ -196,20 +197,19 @@ internal class IrShaderGenerationExtension(
     private fun analyseShaderClasses(
         shader: IrClass,
         types: ShaderDataTypes,
-        files: Map<IrDeclaration, IrFile>,
+        file: IrFile,
     ): VisitorData {
-        val file = files[shader]!!
-
         val constructor =
             ((shader.primaryConstructor!!.body!! as IrBlockBodyImpl).statements[0] as IrDelegatingConstructorCallImpl)
-        val anonymousConstructor =
-            (((constructor.arguments[0]!! as IrBlockImpl).statements[0] as IrClassImpl).primaryConstructor!! as IrConstructorImpl)
-        val argument = (anonymousConstructor.body!!.statements[0] as IrDelegatingConstructorCallImpl).arguments[0]!!
-        val resourceFiles = (argument as IrCallImpl).arguments
-            .map { (it as IrConstImpl).value as String }
-            .map { it.substringAfterLast("/").substringBefore(".") }
 
-        if (resourceFiles.any { it != shader.name.asString().removeSuffix("Shader") }) {
+        val anonymousConstructor = (((constructor.arguments.getOrNull(0) as? IrBlockImpl)
+            ?.statements?.getOrNull(0) as? IrClassImpl)?.primaryConstructor as? IrConstructorImpl)
+        val argument = (anonymousConstructor?.body?.statements?.getOrNull(0) as? IrDelegatingConstructorCallImpl)
+            ?.arguments?.getOrNull(0)
+        val resourceFiles = (argument as? IrCallImpl)?.arguments
+            ?.map { (it as IrConstImpl).value as String }
+            ?.map { it.substringAfterLast("/").substringBefore(".") }
+        if (resourceFiles != null && resourceFiles.any { it != shader.name.asString().removeSuffix("Shader") }) {
             messageCollector.compilerError(
                 "Shader class name does not match resource files: must be <ShaderName>Shader.{vert,frag,glsl}",
                 argument, file
@@ -370,7 +370,7 @@ internal class IrShaderGenerationExtension(
                                 "${function.name.asString()}(${function.valueParameters.joinToString { it.type.simpleName }})"
                             messageCollector.compilerError(
                                 "Could not find function wrapper for $funcSignature. Add one like 'fun $funcSignature = func[Vert,Frag] { ... }'",
-                                function, files[shader]!!
+                                function, file
                             )
                         }
                         val funcType = when (funcWrapper.symbol.owner.name.asString()) {

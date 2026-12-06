@@ -1,12 +1,14 @@
 package org.etieskrill.engine.scene
 
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import net.bifreus.kml.Vec2
 import net.bifreus.kml.Vec4
 import org.etieskrill.engine.input.KeyEvent
 import org.etieskrill.engine.input.Key
+import kotlin.coroutines.coroutineContext
 
 abstract class Node<T : Node<T>> {
 

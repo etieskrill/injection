@@ -21,7 +21,11 @@ internal actual class StorageBufferObjectInstance<T>(
         context.withContext {
             descriptor.apply {
                 bind(false)
-                GL15C.glBufferData(type.gl, byteSize.toLong(), toGLUsage(accessFrequency, accessType))
+                GL15C.glBufferData(
+                    type.gl,
+                    4L * Int.SIZE_BYTES + byteSize.toLong(),
+                    toGLUsage(accessFrequency, accessType)
+                )
 
                 GLUtils.checkErrorThrowing("Failed to create buffer object of type ${type.name} with size of $byteSize") {
                     BufferCreationException(it)
@@ -44,6 +48,7 @@ internal actual class StorageBufferObjectInstance<T>(
 
         indexBuffer.rewind().put(numElements.toInt()).put(0).put(0).put(0)
 
+        //FIXME clearing the buffer does not account for size and padding in beginning
         bind(false)
         GL15C.glBufferSubData(GL43C.GL_SHADER_STORAGE_BUFFER, 0L, indexBuffer.flip())
         GL15C.glBufferSubData(GL43C.GL_SHADER_STORAGE_BUFFER, 4L * Int.SIZE_BYTES, descriptor.buffer.buffer.flip())
