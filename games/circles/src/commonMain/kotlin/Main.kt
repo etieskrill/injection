@@ -81,9 +81,15 @@ class Main : App(
     val heatingCircle = Circle(
         placedOn = entitySystem.createEntity {}, visCapacity = 100f,
         streamUpkeepAbsolute = 1f, streamUpkeepRelative = 0.2f,
-        focalRune = primRuneFire, runes = listOf(), numRings = 1,
+        focalRune = primRuneFire, runes = List(6) { null }, numRings = 3,
         auxRunes = listOf(
-            listOf(listOf(auxRuneGebo, auxRuneNauthiz, auxRuneGebo, auxRuneNauthiz, auxRuneGebo, auxRuneNauthiz))
+            listOf(
+                listOf(), listOf(auxRuneNauthiz), listOf(), listOf(auxRuneNauthiz), listOf(), listOf(auxRuneNauthiz)
+            ),
+            listOf(
+                listOf(auxRuneGebo, auxRuneGebo), listOf(), listOf(auxRuneGebo, auxRuneGebo), listOf(), listOf(auxRuneGebo, auxRuneGebo), listOf()
+            ),
+            listOf()
         )
     )
 
@@ -130,10 +136,10 @@ class Main : App(
             Batch(window.screenBuffer, renderer, textRenderer),
             Container(
                 VBox(
-                TextField(pacer),
-                Button(Label("Apply")) {
-                }
-            ).apply { alignment = Node.Alignment.CENTER_RIGHT; margin = Vec4(10f) }
+                    TextField(pacer).apply { size = Vec2(400, 800); scaleMode = Node.ScaleMode.FIXED },
+                    Button(Label("Apply")) {
+                    }
+                ).apply { alignment = Node.Alignment.CENTER_RIGHT; margin = Vec4(10f) }
             ),
             OrthographicCamera(window.size)
         )

@@ -108,7 +108,7 @@ class SDFShader : PureShaderBuilder<VertexData, ColourRenderTarget>(
         fragment { vertex ->
             var fragColour = vec4(0)
             for (sdf in sdfLayers) {
-                val pos = vec2(vertex.position) - sdf.position
+                val pos = vec2(vertex.position) - sdf.position //TODO rotation
 
                 val distance =
                     if (sdf.shapeType == SHAPE_CIRCLE) { //FIXME for inlines, only single expressions work -> check if branch result is body/container, replace only return statements, otherwise no change

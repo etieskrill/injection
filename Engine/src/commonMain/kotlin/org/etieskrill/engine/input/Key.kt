@@ -36,7 +36,12 @@ enum class Key(
     UP, DOWN, LEFT, RIGHT,
     HOME, END,
     PAGE_UP, PAGE_DOWN,
-    INSERT, DELETE;
+    INSERT, DELETE,
+
+    COMMA, PERIOD, SEMICOLON, APOSTROPHE,
+    SLASH, BACKSLASH,
+    EQUALS, HYPHEN, MINUS(alias = HYPHEN),
+    LEFT_SQUARE_BRACKET, RIGHT_SQUARE_BRACKET;
 
     //TODO cleanup
     fun aliasEquals(other: Key): Boolean = //assume max of two alias indirections for now
