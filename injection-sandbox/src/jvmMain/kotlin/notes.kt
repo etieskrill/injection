@@ -9,6 +9,7 @@ import org.etieskrill.engine.scene.container.HBox
 import org.etieskrill.engine.scene.container.VBox
 import org.etieskrill.engine.scene.element.Button
 import org.etieskrill.engine.scene.element.Checkbox
+import org.etieskrill.engine.scene.element.Image
 import org.etieskrill.engine.scene.element.Label
 import org.etieskrill.engine.scene.element.TextField
 import org.etieskrill.engine.util.ResourceReader
@@ -51,6 +52,8 @@ object Noteify : App() {
     init {
         window.resizeable = true
 
+        window.screenBuffer.clearColour = Vec4(0.3f, 0.3f, 0.3f, 1f)
+
         val textField = TextField(pacer).apply {
             changeCallback = { changed = true }
             scaleMode = ScaleMode.GROW
@@ -90,7 +93,7 @@ object Noteify : App() {
         )
 
         window.scene = Scene(
-            Batch(window.screenBuffer, renderer, TODO()),
+            Batch(window.screenBuffer, renderer, textRenderer),
             root,
             OrthographicCamera(window.size)
         )

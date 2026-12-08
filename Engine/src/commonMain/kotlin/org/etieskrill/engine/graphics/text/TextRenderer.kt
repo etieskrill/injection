@@ -5,6 +5,7 @@ import net.bifreus.kml.Vec2
 import net.bifreus.kml.Vec2c
 import net.bifreus.kml.Vec2ic
 import org.etieskrill.engine.graphics.GraphicsContext
+import org.etieskrill.engine.graphics.framebuffer.FrameBuffer
 import org.etieskrill.engine.graphics.shader.Shader
 
 expect class TextRenderer {
@@ -38,6 +39,7 @@ expect class TextRenderer {
         size: Vec2c? = null,
         shader: Shader,
         combined: Mat4c,
+        frameBuffer: FrameBuffer,
         cursorPosition: Vec2? = null,
     )
 

@@ -21,9 +21,9 @@ class TranslateGizmo(
 
     private lateinit var pipeline: Pipeline<TranslateGizmoShader>
 
-//    override fun handleDrag(deltaX: Double, deltaY: Double, posX: Double, posY: Double): Boolean {
-//        return false
-//    }
+    override fun computeFixedSizes() {
+        TODO("Not yet implemented")
+    }
 
     override fun render(batch: Batch) {
         if (!::pipeline.isInitialized) {
@@ -47,10 +47,18 @@ class TranslateGizmo(
         batch.render(pipeline)
     }
 
+//    override fun handleDrag(deltaX: Double, deltaY: Double, posX: Double, posY: Double): Boolean {
+//        return false
+//    }
+
 }
 
 class TranslateGizmoShader : Shader(listOf("TranslateGizmo.glsl"), false)
 
 class RotateGizmo(
     rotationCallback: (Quatc) -> Unit
-) : Node<RotateGizmo>()
+) : Node<RotateGizmo>() {
+    override fun computeFixedSizes() {
+        TODO("Not yet implemented")
+    }
+}

@@ -9,6 +9,7 @@ import org.etieskrill.engine.graphics.GraphicsContext
 import org.etieskrill.engine.graphics.buffer.BufferAccessFrequency
 import org.etieskrill.engine.graphics.buffer.BufferObject
 import org.etieskrill.engine.graphics.buffer.VertexArrayObject
+import org.etieskrill.engine.graphics.framebuffer.FrameBuffer
 import org.etieskrill.engine.graphics.gl.GLUtils
 import org.etieskrill.engine.graphics.pipeline.AlphaMode
 import org.etieskrill.engine.graphics.pipeline.CullingMode
@@ -88,11 +89,14 @@ actual class TextRenderer actual constructor(
         size: Vec2c?,
         shader: Shader,
         combined: Mat4c,
+        frameBuffer: FrameBuffer,
         cursorPosition: Vec2?
     ) {
         context.checkThread()
 
         GLUtils.clearError()
+
+        context.getFrameBuffer(frameBuffer).bind()
 
         shader.setUniform("combined", combined)
         shader.setUniform("glyphTextureSize", font.pixelSize.toFloat())

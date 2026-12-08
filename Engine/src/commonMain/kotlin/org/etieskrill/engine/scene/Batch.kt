@@ -117,7 +117,7 @@ class Batch(
         position: Vec2c,
         size: Vec2c? = null,
         cursorPosition: Vec2? = null
-    ) = textRenderer.render(text, font, position, size, textShader, combined, cursorPosition)
+    ) = textRenderer.render(text, font, position, size, textShader, combined, frameBuffer, cursorPosition)
 
     fun blit(texture: Texture2D, position: Vec2c, size: Vec2c, rotation: Float, colour: Vec4c = Vec4(1f)) {
         blitPipeline.shader.let {

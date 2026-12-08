@@ -13,8 +13,26 @@ class Image(texturePath: String) : Node<Image>() {
         colour = Vec4(1f, 1f, 1f, 1f)
     }
 
+    override fun computeFixedSizes() {
+        if (!shouldFormat) return
+
+        when (scaleMode) {
+            ScaleMode.FIXED -> {
+                formattedSize(size)
+                computedFixedSize = true
+            }
+
+            ScaleMode.CONTENT -> {
+                formattedSize(texture.size)
+                computedFixedSize = true
+            }
+
+            ScaleMode.GROW -> computedFixedSize = false
+        }
+    }
+
     override fun render(batch: Batch) {
-        batch.blit(texture, absolutePosition, size, 0f, renderedColour)
+        batch.blit(texture, absolutePosition, formattedSize, 0f, renderedColour)
     }
 
 }

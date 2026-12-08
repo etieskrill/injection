@@ -43,6 +43,24 @@ class Histogram(
 
     private lateinit var pipeline: PostPassPipeline<HistogramShader>
 
+    override fun computeFixedSizes() {
+        if (!shouldFormat) return
+
+        when (scaleMode) {
+            ScaleMode.FIXED -> {
+                formattedSize(size)
+                computedFixedSize = true
+            }
+
+            ScaleMode.CONTENT -> {
+                formattedSize(100f, 2f * columns)
+                computedFixedSize = true
+            }
+
+            ScaleMode.GROW -> computedFixedSize = false
+        }
+    }
+
     override fun render(batch: Batch) {
         if (!::pipeline.isInitialized) { //TODO something like an init stage would be useful
             pipeline = PostPassPipeline(HistogramShader(), batch.frameBuffer, depthTest = false)

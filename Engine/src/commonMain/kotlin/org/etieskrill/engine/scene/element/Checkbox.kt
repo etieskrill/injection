@@ -28,6 +28,30 @@ class Checkbox(
         scaleMode = ScaleMode.FIXED
     }
 
+    override fun computeFixedSizes() {
+        TODO("invalidate() must invalidate entire node tree due to now content-aware scaling")
+        if (!shouldFormat) return
+
+        when (scaleMode) {
+            ScaleMode.FIXED -> {
+                formattedSize(size)
+                computedFixedSize = true
+            }
+
+            ScaleMode.CONTENT -> {
+                formattedSize(sprite.size)
+                computedFixedSize = true
+            }
+
+            ScaleMode.GROW -> computedFixedSize = false
+        }
+    }
+
+    override fun render(batch: Batch) {
+        if (colour.w != 0f) batch.renderBox(absolutePosition, formattedSize, colour)
+        if (ticked) batch.blit(sprite, absolutePosition, formattedSize, 0f)
+    }
+
     override fun handleHit(event: KeyEvent, posX: Double, posY: Double): Boolean {
         if (!enabled || !doesHit(posX, posY)) return false
         if (event.action == KeyEventAction.RELEASE
@@ -41,10 +65,5 @@ class Checkbox(
     }
 
     //TODO handle hover
-
-    override fun render(batch: Batch) {
-        if (colour.w != 0f) batch.renderBox(absolutePosition, formattedSize, colour)
-        if (ticked) batch.blit(sprite, absolutePosition, formattedSize, 0f)
-    }
 
 }

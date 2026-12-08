@@ -27,11 +27,29 @@ class Slider(
         if (stepSize > 0) value -= value % stepSize
     }
 
+    override fun computeFixedSizes() {
+        if (!shouldFormat) return
+
+        when (scaleMode) {
+            ScaleMode.FIXED -> {
+                formattedSize(size)
+                computedFixedSize = true
+            }
+
+            ScaleMode.CONTENT -> {
+                formattedSize(100f, 10f)
+                computedFixedSize = true
+            }
+
+            ScaleMode.GROW -> computedFixedSize = false
+        }
+    }
+
     override fun render(batch: Batch) {
-        batch.renderBox(absolutePosition, size, renderedColour)
+        batch.renderBox(absolutePosition, formattedSize, renderedColour)
         batch.renderBox(
             Vec2(BAR_MARGIN) + absolutePosition,
-            ((-2 * BAR_MARGIN) + size).apply { x *= value / (maxValue - minValue) },
+            ((-2 * BAR_MARGIN) + formattedSize).apply { x *= value / (maxValue - minValue) },
             barColour
         )
     }
@@ -40,7 +58,7 @@ class Slider(
         if (!doesHit(posX, posY)) return false
 
         if (event.key == Key.LEFT_MOUSE && event.action == KeyEventAction.RELEASE) {
-            val t = (posX - absolutePosition.x).toFloat() / size.x
+            val t = (posX - absolutePosition.x).toFloat() / formattedSize.x
             value = t * (maxValue - minValue) + minValue
             if (stepSize > 0) value -= value % stepSize
             action(value)
