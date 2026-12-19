@@ -1,5 +1,6 @@
 package org.etieskrill.engine.scene.element
 
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.graphics.text.Font
 import org.etieskrill.engine.scene.Batch
 import org.etieskrill.engine.scene.Node
@@ -36,26 +37,26 @@ open class Label(
                     computedFixedSize = true
                 }
 
-                var maxWidth = 0
-                var width = 0
-                var height = font.minLineHeight
+                var maxWidth = 0f
+                var width = 0f
+                var height = font.lineHeight.toFloat() + font.descent
 
                 text?.let { font.getGlyphs(it) }?.forEach { glyph ->
-                    width += glyph.advance.x.toInt()
+                    width += glyph.advance.x
                     when (glyph.character) {
                         '\n' -> {
                             height += font.lineHeight
                             maxWidth = max(maxWidth, width)
-                            width = 0
+                            width = 0f
                         }
                     }
                     maxWidth = max(maxWidth, width)
                 }
 
-                formattedSize(
-                    maxWidth.toFloat(),
-                    height.toFloat()
-                )  //TODO figure out or compute actual font line height and add toggle here
+                maxWidth += margin.z + margin.w
+                height += margin.x + margin.w
+
+                formattedSize(maxWidth, height) //TODO figure out or compute actual font line height and add toggle here
                 computedFixedSize = true
             }
 

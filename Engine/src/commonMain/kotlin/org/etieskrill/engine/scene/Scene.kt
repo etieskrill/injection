@@ -20,12 +20,10 @@ open class Scene(
     var root: Node<*> = root
         set(value) {
             field.focusRequestCallback = null
-            field.focused = false
 
-            value.focusRequestCallback = focusCallback
-            value.focused = true
-            focusedNode = value
             field = value
+            focusedNode = field
+            field.focusRequestCallback = focusCallback
         }
 
     /**
@@ -48,12 +46,13 @@ open class Scene(
         }
 
     private var focusedNode: Node<*>? = root
+        set(value) {
+            field?.focused = false
+            value?.focused = true
+            field = value
+        }
 
-    private val focusCallback = { node: Node<*> ->
-        focusedNode = node
-        node.focused = true
-        true
-    }
+    private val focusCallback = { node: Node<*> -> focusedNode = node }
 
     init {
         this.root = root

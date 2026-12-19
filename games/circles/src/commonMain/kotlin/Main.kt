@@ -29,8 +29,11 @@ import org.etieskrill.engine.scene.Batch
 import org.etieskrill.engine.scene.Node
 import org.etieskrill.engine.scene.Scene
 import org.etieskrill.engine.scene.container.Container
+import org.etieskrill.engine.scene.container.Stack
 import org.etieskrill.engine.scene.container.VBox
 import org.etieskrill.engine.scene.element.Button
+import org.etieskrill.engine.scene.element.InputField
+import org.etieskrill.engine.scene.element.InputMode
 import org.etieskrill.engine.scene.element.Label
 import org.etieskrill.engine.scene.element.TextField
 import org.etieskrill.engine.window.Window
@@ -41,6 +44,8 @@ import kotlin.math.sqrt
 fun main() {
     Main().run()
 }
+
+var visRecharge = 1.5f
 
 class Main : App(
     Window(
@@ -87,7 +92,12 @@ class Main : App(
                 listOf(), listOf(auxRuneNauthiz), listOf(), listOf(auxRuneNauthiz), listOf(), listOf(auxRuneNauthiz)
             ),
             listOf(
-                listOf(auxRuneGebo, auxRuneGebo), listOf(), listOf(auxRuneGebo, auxRuneGebo), listOf(), listOf(auxRuneGebo, auxRuneGebo), listOf()
+                listOf(auxRuneGebo, auxRuneGebo),
+                listOf(),
+                listOf(auxRuneGebo, auxRuneGebo),
+                listOf(),
+                listOf(auxRuneGebo, auxRuneGebo),
+                listOf()
             ),
             listOf()
         )
@@ -108,7 +118,7 @@ class Main : App(
         entitySystem.addServices(
             CircleService(object : VisEnvironment {
                 override fun requestVis(id: Int, type: VisType, position: Vec3c, strength: Float, max: Float) = Unit
-                override fun getVis(id: Int, type: VisType) = 1.5f
+                override fun getVis(id: Int, type: VisType) = visRecharge
                 override fun update(delta: Float) = Unit
             }),
             HeatService(object : Environment {
@@ -133,13 +143,31 @@ class Main : App(
 //        window.cursor.disable()
 
         window.scene = Scene(
-            Batch(window.screenBuffer, renderer, textRenderer),
-            Container(
+            Batch(window.screenBuffer, renderer, textRenderer, pacer),
+            Stack(
                 VBox(
-                    TextField(pacer).apply { size = Vec2(400, 800); scaleMode = Node.ScaleMode.FIXED },
+                    TextField().apply { size = Vec2(400, 800); scaleMode = Node.ScaleMode.FIXED },
                     Button(Label("Apply")) {
                     }
-                ).apply { alignment = Node.Alignment.CENTER_RIGHT; margin = Vec4(10f) }
+                ).apply {
+                    alignment = Node.Alignment.CENTER_RIGHT
+                    margin = Vec4(10f)
+                },
+                VBox(
+                    Button(Label("Reset")) {
+                        heatingCircle.storedVis.clear()
+                        heatingCircle.focalRune?.storedVis?.clear()
+                        heatingCircle.runes.forEach { it?.storedVis?.clear() }
+                    },
+                    Label("Vis recharge rate:"),
+                    InputField(InputMode.FLOAT).apply {
+                        text = visRecharge.toString()
+                        textChanged = TextChanged@ { visRecharge = text.toFloatOrNull() ?: return@TextChanged }
+                    }
+                ).apply {
+                    alignment = Node.Alignment.CENTER_LEFT
+                    margin = Vec4(10f)
+                }
             ),
             OrthographicCamera(window.size)
         )

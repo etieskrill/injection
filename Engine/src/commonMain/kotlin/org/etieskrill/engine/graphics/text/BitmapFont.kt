@@ -7,7 +7,7 @@ class BitmapFont(
     private val glyphs: Map<Char, Glyph>,
 
     override val lineHeight: Int,
-    override val minLineHeight: Int,
+    override val descent: Int,
     override val pixelSize: Vec2ic,
 
     val family: String,

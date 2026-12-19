@@ -15,9 +15,7 @@ import org.etieskrill.engine.scene.Node
 import org.etieskrill.engine.text.TextEditor
 import org.etieskrill.engine.time.LoopPacer
 
-class TextField(
-    private val pacer: LoopPacer
-) : Node<TextField>() {
+class TextField : Node<TextField>() {
 
     private val font = Font.getDefault()
 
@@ -73,7 +71,7 @@ class TextField(
             formattedSize
         )
 
-        if (focused && pacer.timerTimeSeconds % 1 < 0.5) {
+        if (focused && batch.time % 1 < 0.5) {
             batch.renderBox(
                 (absolutePosition + absoluteCursorPosition!!).apply { y += 0.2f * font.lineHeight },
                 Vec2(font.lineHeight / 12f, font.lineHeight.toFloat()),

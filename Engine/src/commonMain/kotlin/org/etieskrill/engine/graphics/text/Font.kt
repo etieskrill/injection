@@ -45,9 +45,20 @@ interface Font {
         }
     }
 
+    /**
+     * This font's size in pixels. Usually only the font height in [Vec2ic.y] is relevant.
+     */
     val pixelSize: Vec2ic
+
+    /**
+     * The number of pixels to advance vertically in order to move to a next or previous line.
+     */
     val lineHeight: Int
-    val minLineHeight: Int
+
+    /**
+     * The number of pixels from the baseline to the lowest point in this font. Always positive with y-down.
+     */
+    val descent: Int
 
     /**
      * Gets a character's glyph if it is present in the font's charset.

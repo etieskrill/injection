@@ -1,20 +1,24 @@
 package org.etieskrill.engine.scene.container
 
+import net.bifreus.kml.Vec4
 import org.etieskrill.engine.input.KeyEvent
 import org.etieskrill.engine.scene.Batch
+import org.etieskrill.engine.scene.Node
 import org.etieskrill.engine.scene.getPreferredNodePosition
 
 /**
  * A node with a single child.
  */
-open class Container(child: org.etieskrill.engine.scene.Node<*>? = null) : org.etieskrill.engine.scene.Node<Container>() {
+open class Container(child: Node<*>? = null) : Node<Container>() {
 
-    var child: org.etieskrill.engine.scene.Node<*>? = child
+    var child: Node<*>? = child
         set(value) {
             invalidate()
             value?.parent = this
             field = value
         }
+
+    private val highlightColour = Vec4(0.5f, 0.5f, 0.5f, 0.33f)
 
     init {
         this.child = child //setter is not called on property initialisation
@@ -71,7 +75,10 @@ open class Container(child: org.etieskrill.engine.scene.Node<*>? = null) : org.e
 
     override fun render(batch: Batch) {
         if (renderedColour.w != 0f) {
-            batch.renderBox(absolutePosition, formattedSize, renderedColour)
+            batch.renderBackground(
+                absolutePosition, formattedSize, renderedColour,
+                2f, if (focused) highlightColour else Vec4(0f)
+            )
         }
 
         child?.render(batch)

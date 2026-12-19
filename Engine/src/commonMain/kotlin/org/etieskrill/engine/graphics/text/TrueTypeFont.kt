@@ -16,6 +16,7 @@ import org.lwjgl.BufferUtils.createByteBuffer
 import org.lwjgl.BufferUtils.createPointerBuffer
 import org.lwjgl.util.freetype.FT_Face
 import org.lwjgl.util.freetype.FreeType.*
+import kotlin.math.abs
 
 private val logger = KotlinLogging.logger {}
 
@@ -33,7 +34,7 @@ class TrueTypeFont(
 
     //TODO expectify patronum
     override val lineHeight: Int get() = face.size()!!.metrics().height().toInt() / 64
-    override val minLineHeight: Int get() = face.size()!!.metrics().run { (ascender() - descender()) / 64 }.toInt()
+    override val descent: Int get() = face.size()!!.metrics().run { -descender() / 64 }.toInt()
 
     val family: String
     val style: String
@@ -123,7 +124,7 @@ class TrueTypeFont(
             var position = Vec2(ftGlyph.bitmap_left().toFloat(), ftGlyph.bitmap_top().toFloat())
             if (!verticalUp) {
                 position *= Vec2(1f, -1f)
-                position += Vec2(0f, minLineHeight)
+                position += Vec2(0f, lineHeight)
             }
             val advance = Vec2(adv.x() / 64f, adv.y() / 64f)
             if (!verticalUp) advance.y = -advance.y
@@ -162,7 +163,7 @@ class TrueTypeFont(
         return BitmapFont(
             glyphs,
             lineHeight,
-            minLineHeight,
+            descent,
             pixelSize,
             face.family_nameString(),
             face.style_nameString(),

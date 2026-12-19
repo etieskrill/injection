@@ -73,7 +73,7 @@ abstract class Node<T : Node<T>> {
 
     var focused: Boolean = false
         internal set
-    var focusRequestCallback: ((Node<*>) -> Boolean)? = null
+    var focusRequestCallback: ((Node<*>) -> Unit)? = null
 
     protected val uiDispatcher get() = rootUiDispatcher!!
     internal var rootUiDispatcher: CoroutineDispatcher? = null
@@ -207,10 +207,10 @@ abstract class Node<T : Node<T>> {
      */
     open fun handleCharacter(char: Char) = false
 
-    private fun internalRequestFocus(node: Node<*>): Boolean =
+    private fun internalRequestFocus(node: Node<*>): Unit =
         focusRequestCallback?.invoke(node)
             ?: parent?.internalRequestFocus(node)
-            ?: false
+            ?: Unit
 
     /**
      * Calling this method will request [this Node][Node] to be focused. This means, that all non-cursor input
@@ -220,6 +220,6 @@ abstract class Node<T : Node<T>> {
      *
      * @return whether the request was successful
      */
-    fun requestFocus(): Boolean = internalRequestFocus(this)
+    fun requestFocus(): Unit = internalRequestFocus(this)
 
 }

@@ -14,5 +14,5 @@ dependencies {
 }
 
 application {
-    mainClass = "org.etieskrill.game.animeshun.GameKt"
+    mainClass = "org.etieskrill.game.animeshun.AnimeshunGameKt"
 }

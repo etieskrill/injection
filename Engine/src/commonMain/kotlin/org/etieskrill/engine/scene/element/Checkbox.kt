@@ -29,7 +29,7 @@ class Checkbox(
     }
 
     override fun computeFixedSizes() {
-        TODO("invalidate() must invalidate entire node tree due to now content-aware scaling")
+        //TODO("invalidate() must invalidate entire node tree due to now content-aware scaling")
         if (!shouldFormat) return
 
         when (scaleMode) {

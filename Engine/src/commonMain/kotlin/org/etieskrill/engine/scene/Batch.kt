@@ -19,13 +19,17 @@ import org.etieskrill.engine.graphics.shader.impl.TextShader
 import org.etieskrill.engine.graphics.shader.impl.UiBoxShader
 import org.etieskrill.engine.graphics.text.Font
 import org.etieskrill.engine.graphics.texture.Texture2D
+import org.etieskrill.engine.time.LoopPacer
 
 //TODO since everything apart from like, chars in Strings is immediate-mode, this should be renamed
 class Batch(
     val frameBuffer: FrameBuffer,
     private val renderer: Renderer,
-    private val textRenderer: TextRenderer
+    private val textRenderer: TextRenderer,
+    private val pacer: LoopPacer
 ) {
+
+    val time get() = pacer.timerTimeSeconds
 
     internal val context: GraphicsContext get() = renderer.context
 
